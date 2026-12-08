@@ -1,0 +1,340 @@
+// ===== BASE: atajos, iconos, menú, guardado =====
+const $ = id => document.getElementById(id);
+const svg = d => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const ICONOS = {
+  check: svg('<path d="M4 12l5 5L20 6"/>'),
+  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  borrar: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+  pastel: svg('<path d="M4 20h16M5 20v-7h14v7M5 16c2.3 1.6 4.3 1.6 7 0s4.7-1.6 7 0M12 13V9.5M12 8.5c-1-1 0-2.3 0-3 1 .8 1 2 0 3z"/>'),
+  estrella: svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+  lupa: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'),
+  izq: svg('<path d="M15 5l-7 7 7 7"/>'),
+  der: svg('<path d="M9 5l7 7-7 7"/>'),
+  camara: svg('<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  agregarDoc: svg('<path d="M6 3h8l4 4v6M6 3v18h7M14 3v4h4M9 11h6M9 15h3"/><circle cx="17.5" cy="18" r="4.2" fill="currentColor"/><path d="M17.5 16v4M15.5 18h4" stroke="#fff"/>')
+};
+
+// Menú de la izquierda, en este orden
+const MENU = [
+  ['perfil', 'Perfil', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'],
+  ['calendario', 'Calendario', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'],
+  ['ensayos', 'Ensayos', '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>'],
+  ['notas', 'Notas', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/>'],
+  ['temas', 'Temas', '<path d="M6 3h12v18l-6-4-6 4z"/>'],
+  ['libreta', 'Libreta', '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M9 11h6M9 15h6"/>'],
+  ['biblioteca', 'Biblioteca', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M7 7v2M11 7v2M15.5 6.5l1 2.5M7 16v2M11 16v2M15 15.5l1 2.5"/>']
+];
+MENU.forEach(([id, texto, dibujo], i) => {
+  const b = document.createElement('button');
+  b.dataset.id = id;
+  b.className = i === 0 ? 'activo' : '';
+  b.innerHTML = `<span class="icono">${svg(dibujo)}</span><span class="texto">${texto}</span><span class="punto"></span>`;
+  b.onclick = () => mostrar(id);
+  document.querySelector('.colores').before(b);
+});
+
+// Cambiar de sección (cada panel puede avisar qué hacer al abrirse)
+const alMostrar = {};
+function mostrar(id) {
+  document.querySelectorAll('.seccion').forEach(s => s.classList.toggle('activa', s.id === id));
+  document.querySelectorAll('.menu > button').forEach(b => b.classList.toggle('activo', b.dataset.id === id));
+  if (alMostrar[id]) alMostrar[id]();
+}
+
+// Guardado pequeño (localStorage)
+function guardar(clave, valor) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); }
+  catch { alert('No hay espacio para guardar esto. Prueba con una foto más pequeña.'); }
+}
+function leer(clave, porDefecto) {
+  try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; }
+  catch { return porDefecto; }
+}
+
+// Guardado grande (IndexedDB): archivos, temas y notas con imágenes
+const bd = new Promise(ok => {
+  try {
+    const r = indexedDB.open('brujita', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('d');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ok(null);
+  } catch { ok(null); }
+});
+const bdOp = (modo, f) => bd.then(db => !db ? null : new Promise(ok => {
+  const t = db.transaction('d', modo), q = f(t.objectStore('d'));
+  t.oncomplete = () => ok(q.result);
+  t.onerror = t.onabort = () => ok(null);
+}));
+const bdGet = async (k, def) => (await bdOp('readonly', s => s.get(k))) ?? def;
+const bdSet = (k, v) => bdOp('readwrite', s => s.put(v, k));
+const bdDel = k => bdOp('readwrite', s => s.delete(k));
+
+async function abrirGuardado(clave) {
+  const f = await bdGet(clave, null);
+  if (!f) return alert('No encontré el archivo.');
+  window.open(URL.createObjectURL(f), '_blank');
+}
+
+// Ayudas para los paneles
+const cabModal = t => `<div class="modal-cabecera"><h2>${t}</h2><button class="cerrar" data-cerrar>${ICONOS.x}</button></div>`;
+function ventana(html, clase = '') {
+  const f = document.createElement('div');
+  f.className = 'modal-fondo';
+  f.innerHTML = `<div class="modal ${clase}">${html}</div>`;
+  document.body.append(f);
+  const v = { el: f, abrir: () => f.classList.add('abierto'), cerrar: () => { f.classList.remove('abierto'); if (v.alCerrar) v.alCerrar(); } };
+  f.onclick = e => { if (e.target === f) v.cerrar(); };
+  f.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = v.cerrar);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && f.classList.contains('abierto')) v.cerrar(); });
+  return v;
+}
+
+function leerImagen(archivo, maxLado, calidad, alTerminar) {
+  const lector = new FileReader();
+  lector.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const escala = Math.min(1, maxLado / Math.max(img.width, img.height));
+      const lienzo = document.createElement('canvas');
+      lienzo.width = img.width * escala;
+      lienzo.height = img.height * escala;
+      lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      alTerminar(lienzo.toDataURL('image/jpeg', calidad));
+    };
+    img.src = lector.result;
+  };
+  lector.readAsDataURL(archivo);
+}
+
+function crearBotones(alOk, alNo, alBorrar) {
+  const mk = (clase, icono, tip, fn) => {
+    const b = document.createElement('button');
+    b.className = clase; b.innerHTML = icono; b.title = tip; b.onclick = fn;
+    return b;
+  };
+  return [mk('btn-ok', ICONOS.check, 'Cumplida', alOk), mk('btn-no', ICONOS.x, 'No cumplida', alNo), mk('', ICONOS.borrar, 'Borrar', alBorrar)];
+}
+
+// Colores de la app
+const PALETAS = ['cielo', 'lila', 'rosita', 'negro', 'amarillo'];
+function aplicarTema(t) {
+  if (!PALETAS.includes(t)) t = 'cielo';
+  document.body.dataset.tema = t;
+  document.querySelectorAll('.tema-btn').forEach(b => b.classList.toggle('activo', b.dataset.tema === t));
+}
+document.querySelectorAll('.tema-btn').forEach(b => b.addEventListener('click', () => { aplicarTema(b.dataset.tema); guardar('tema', b.dataset.tema); }));
+aplicarTema(leer('tema', 'cielo'));
+
+// ===== PERFIL =====
+const nombre = $('nombre'), descripcion = $('descripcion');
+nombre.value = leer('nombre', '');
+descripcion.value = leer('descripcion', '');
+nombre.addEventListener('input', () => guardar('nombre', nombre.value));
+descripcion.addEventListener('input', () => guardar('descripcion', descripcion.value));
+
+function fotoEn(imgId, inputId, clave, maxLado, calidad, textoId) {
+  const img = $(imgId);
+  const mostrarImg = url => {
+    if (!url) return;
+    img.src = url;
+    img.style.display = 'block';
+    if (textoId) $(textoId).style.display = 'none';
+  };
+  mostrarImg(leer(clave, ''));
+  $(inputId).addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) leerImagen(f, maxLado, calidad, url => { guardar(clave, url); mostrarImg(url); });
+  });
+}
+fotoEn('fotoPerfil', 'fotoInput', 'foto', 300, 0.8, 'fotoTexto');
+fotoEn('fotoPortada', 'portadaInput', 'portada', 1000, 0.75);
+
+// Metas del año
+let metas = leer('metas', []);
+function pintarMetas() {
+  const ul = $('listaMetas');
+  ul.innerHTML = '';
+  metas.forEach((m, i) => {
+    const li = document.createElement('li');
+    li.className = m.estado;
+    const t = document.createElement('span');
+    t.textContent = m.texto;
+    li.append(t, ...crearBotones(() => estadoMeta(i, 'cumplida'), () => estadoMeta(i, 'no'), () => { metas.splice(i, 1); guardar('metas', metas); pintarMetas(); }));
+    ul.append(li);
+  });
+}
+function estadoMeta(i, e) {
+  metas[i].estado = metas[i].estado === e ? 'pendiente' : e;
+  guardar('metas', metas);
+  pintarMetas();
+}
+function agregarMeta() {
+  const texto = $('metaInput').value.trim();
+  if (!texto) return;
+  metas.push({ texto, estado: 'pendiente' });
+  guardar('metas', metas);
+  $('metaInput').value = '';
+  pintarMetas();
+}
+$('metaBtn').onclick = agregarMeta;
+$('metaInput').addEventListener('keydown', e => { if (e.key === 'Enter') agregarMeta(); });
+pintarMetas();
+
+// ===== CALENDARIO 2027 =====
+const ANIO = 2027;
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+let tareas = leer('tareas', {});     // por fecha: "2027-07-26"
+let cumples = leer('cumples', {});   // por mes-día: "07-26" (se repite cada año)
+let mesActual = 0, diaAbierto = null;
+const hoy = new Date();
+if (hoy.getFullYear() === ANIO) mesActual = hoy.getMonth();
+const dos = n => String(n).padStart(2, '0');
+const claveDia = (m, d) => `${ANIO}-${dos(m + 1)}-${dos(d)}`;
+const claveCumple = (m, d) => `${dos(m + 1)}-${dos(d)}`;
+
+function pintarCalendario() {
+  $('mesTitulo').textContent = MESES[mesActual] + ' ' + ANIO;
+  $('mesAnterior').disabled = mesActual === 0;
+  $('mesSiguiente').disabled = mesActual === 11;
+  const grid = $('calGrid');
+  grid.innerHTML = '';
+  const espacios = (new Date(ANIO, mesActual, 1).getDay() + 6) % 7;  // la semana empieza el lunes
+  const totalDias = new Date(ANIO, mesActual + 1, 0).getDate();
+  for (let i = 0; i < espacios; i++) {
+    const v = document.createElement('div');
+    v.className = 'cal-dia cal-vacio';
+    grid.append(v);
+  }
+  for (let dia = 1; dia <= totalDias; dia++) {
+    const celda = document.createElement('div');
+    celda.className = 'cal-dia';
+    if (hoy.getFullYear() === ANIO && hoy.getMonth() === mesActual && hoy.getDate() === dia) celda.classList.add('cal-hoy');
+    const num = document.createElement('div');
+    num.className = 'cal-num';
+    num.textContent = dia;
+    celda.append(num);
+
+    const losCumples = cumples[claveCumple(mesActual, dia)] || [];
+    const verCumples = losCumples.slice(0, 2);
+    verCumples.forEach(p => {
+      const chip = document.createElement('div');
+      chip.className = 'cal-cumple';
+      chip.title = 'Cumple de ' + p;
+      chip.innerHTML = ICONOS.pastel + '<span></span>';
+      chip.querySelector('span').textContent = 'Cumple de ' + p;
+      celda.append(chip);
+    });
+
+    const lista = tareas[claveDia(mesActual, dia)] || [];
+    const cupo = 3 - verCumples.length;
+    lista.slice(0, cupo).forEach(t => {
+      const f = document.createElement('div');
+      f.className = 'cal-tarea ' + t.estado;
+      f.textContent = t.texto;
+      celda.append(f);
+    });
+    const extras = Math.max(0, losCumples.length - 2) + Math.max(0, lista.length - cupo);
+    if (extras > 0) {
+      const mas = document.createElement('div');
+      mas.className = 'cal-mas';
+      mas.textContent = '+' + extras + ' más';
+      celda.append(mas);
+    }
+    celda.onclick = () => abrirDia(dia);
+    grid.append(celda);
+  }
+}
+$('mesAnterior').onclick = () => { if (mesActual > 0) { mesActual--; pintarCalendario(); } };
+$('mesSiguiente').onclick = () => { if (mesActual < 11) { mesActual++; pintarCalendario(); } };
+
+// Panel del día
+const modal = $('modalDia'), tareaInput = $('tareaInput'), cumpleInput = $('cumpleInput');
+function abrirDia(dia) {
+  diaAbierto = dia;
+  $('modalTitulo').textContent = new Date(ANIO, mesActual, dia).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  modal.classList.add('abierto');
+  pintarTareasDia();
+  pintarCumplesDia();
+  tareaInput.focus();
+}
+function cerrarDia() {
+  modal.classList.remove('abierto');
+  diaAbierto = null;
+  tareaInput.value = cumpleInput.value = '';
+}
+function pintarTareasDia() {
+  const lista = tareas[claveDia(mesActual, diaAbierto)] || [];
+  const ul = $('listaTareas');
+  ul.innerHTML = '';
+  if (!lista.length) {
+    $('modalResumen').textContent = 'Todavía no hay tareas anotadas.';
+    ul.innerHTML = '<div class="vacio-msg">Escribe arriba tu primera tarea del día.</div>';
+    return;
+  }
+  $('modalResumen').textContent = lista.filter(t => t.estado === 'cumplida').length + ' de ' + lista.length + ' cumplidas';
+  lista.forEach((t, i) => {
+    const li = document.createElement('li');
+    li.className = t.estado;
+    const s = document.createElement('span');
+    s.textContent = t.texto;
+    li.append(s, ...crearBotones(() => estadoTarea(i, 'cumplida'), () => estadoTarea(i, 'no'), () => borrarTarea(i)));
+    ul.append(li);
+  });
+}
+function guardarTareas() { guardar('tareas', tareas); pintarTareasDia(); pintarCalendario(); }
+function agregarTarea() {
+  const texto = tareaInput.value.trim();
+  if (!texto || diaAbierto === null) return;
+  const c = claveDia(mesActual, diaAbierto);
+  (tareas[c] = tareas[c] || []).push({ texto, estado: 'pendiente' });
+  tareaInput.value = '';
+  guardarTareas();
+}
+function estadoTarea(i, e) {
+  const t = tareas[claveDia(mesActual, diaAbierto)][i];
+  t.estado = t.estado === e ? 'pendiente' : e;
+  guardarTareas();
+}
+function borrarTarea(i) {
+  const c = claveDia(mesActual, diaAbierto);
+  tareas[c].splice(i, 1);
+  if (!tareas[c].length) delete tareas[c];
+  guardarTareas();
+}
+$('tareaBtn').onclick = agregarTarea;
+tareaInput.addEventListener('keydown', e => { if (e.key === 'Enter') agregarTarea(); });
+
+// Cumpleaños del día
+function pintarCumplesDia() {
+  const ul = $('listaCumples');
+  ul.innerHTML = '';
+  (cumples[claveCumple(mesActual, diaAbierto)] || []).forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<div class="cumple-ic">${ICONOS.pastel}</div><span></span><button title="Borrar">${ICONOS.borrar}</button>`;
+    li.querySelector('span').textContent = 'Cumple de ' + p;
+    li.querySelector('button').onclick = () => borrarCumple(i);
+    ul.append(li);
+  });
+}
+function guardarCumples() { guardar('cumples', cumples); pintarCumplesDia(); pintarCalendario(); }
+function agregarCumple() {
+  const p = cumpleInput.value.trim();
+  if (!p || diaAbierto === null) return;
+  const c = claveCumple(mesActual, diaAbierto);
+  (cumples[c] = cumples[c] || []).push(p);
+  cumpleInput.value = '';
+  guardarCumples();
+}
+function borrarCumple(i) {
+  const c = claveCumple(mesActual, diaAbierto);
+  cumples[c].splice(i, 1);
+  if (!cumples[c].length) delete cumples[c];
+  guardarCumples();
+}
+$('cumpleBtn').onclick = agregarCumple;
+cumpleInput.addEventListener('keydown', e => { if (e.key === 'Enter') agregarCumple(); });
+
+$('modalCerrar').onclick = cerrarDia;
+modal.addEventListener('click', e => { if (e.target === modal) cerrarDia(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && diaAbierto !== null) cerrarDia(); });
+pintarCalendario();

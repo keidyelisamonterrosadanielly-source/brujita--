@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brujita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paneles.css">
+</head>
+<body>
+  <nav class="menu">
+    <div class="logo">Brujita</div>
+    <div class="colores">
+      <button class="tema-btn" data-tema="cielo" title="Azul cielo"></button>
+      <button class="tema-btn" data-tema="lila" title="Lila"></button>
+      <button class="tema-btn" data-tema="rosita" title="Rosita"></button>
+      <button class="tema-btn" data-tema="negro" title="Negro"></button>
+      <button class="tema-btn" data-tema="amarillo" title="Amarillo"></button>
+    </div>
+  </nav>
+
+  <main class="contenido">
+
+    <!-- PERFIL -->
+    <section id="perfil" class="seccion activa">
+      <label class="portada" title="Cambiar portada">
+        <img id="fotoPortada" alt="">
+        <span class="portada-btn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Cambiar portada
+        </span>
+        <input type="file" id="portadaInput" accept="image/*" hidden>
+      </label>
+
+      <div class="cabecera">
+        <label class="foto" title="Cambiar foto">
+          <img id="fotoPerfil" alt="">
+          <span id="fotoTexto"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <input type="file" id="fotoInput" accept="image/*" hidden>
+        </label>
+        <div class="datos">
+          <input id="nombre" placeholder="Tu nombre">
+          <textarea id="descripcion" placeholder="Cuéntanos algo de ti..."></textarea>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Metas del año</h2>
+        <div class="nueva-meta">
+          <input id="metaInput" placeholder="Escribe una meta...">
+          <button id="metaBtn">Agregar</button>
+        </div>
+        <ul id="listaMetas" class="lista"></ul>
+      </div>
+    </section>
+
+    <!-- CALENDARIO 2027 -->
+    <section id="calendario" class="seccion">
+      <div class="cal-cabecera">
+        <button id="mesAnterior" class="cal-flecha" title="Mes anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h1 id="mesTitulo">Enero 2027</h1>
+        <button id="mesSiguiente" class="cal-flecha" title="Mes siguiente"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="cal-semana"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+      <div id="calGrid" class="cal-grid"></div>
+    </section>
+
+    <!-- Estos paneles los llenan sus propios archivos .js -->
+    <section id="ensayos" class="seccion"></section>
+    <section id="notas" class="seccion"></section>
+    <section id="temas" class="seccion"></section>
+    <section id="libreta" class="seccion"></section>
+    <section id="biblioteca" class="seccion"></section>
+  </main>
+
+  <!-- Panel que se abre al tocar un día -->
+  <div id="modalDia" class="modal-fondo">
+    <div class="modal">
+      <div class="modal-cabecera">
+        <h2 id="modalTitulo"></h2>
+        <button id="modalCerrar" class="cerrar" title="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p id="modalResumen" class="resumen"></p>
+
+      <h3>Tareas</h3>
+      <div class="nueva-meta">
+        <input id="tareaInput" placeholder="¿Qué tienes que hacer este día?">
+        <button id="tareaBtn">Agregar</button>
+      </div>
+      <ul id="listaTareas" class="lista"></ul>
+
+      <div class="cumple-bloque">
+        <h3>Cumpleaños</h3>
+        <ul id="listaCumples" class="lista"></ul>
+        <div class="nueva-meta">
+          <input id="cumpleInput" placeholder="¿Quién cumple años este día?">
+          <button id="cumpleBtn">Agregar</button>
+        </div>
+        <p class="nota">Se repite solo cada año.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="ensayos.js"></script>
+  <script src="notas.js"></script>
+  <script src="temas.js"></script>
+  <script src="libreta.js"></script>
+  <script src="Biblioteca.js"></script>
+  <script src="control.js"></script>
+</body>
+</html>
