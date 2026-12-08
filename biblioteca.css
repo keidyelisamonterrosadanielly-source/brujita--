@@ -1,132 +1,184 @@
-(() => {
-  const COLORES = ['#b5483f', '#d9822b', '#3f8f5b', '#2f7fa8', '#6f4fa8', '#c2547f', '#2b6f6a', '#8a5a3c', '#4a5fa8', '#a8913f', '#5a8a3f', '#8e3f6a'];
-  const PLANTA = `<svg class="planta" viewBox="0 0 100 160"><path d="M50 108V56" stroke="#3f8f5b" stroke-width="3" fill="none"/><path d="M50 96c-18-2-26-12-26-22 16 0 26 8 26 22zM50 84c16-2 24-12 24-22-15 0-24 8-24 22z" fill="#4caf7d"/><g fill="#f08cb4"><circle cx="50" cy="36" r="8"/><circle cx="61" cy="44" r="8"/><circle cx="57" cy="57" r="8"/><circle cx="43" cy="57" r="8"/><circle cx="39" cy="44" r="8"/></g><circle cx="50" cy="48" r="6" fill="#ffd54f"/><path d="M28 112h44l-6 44H34z" fill="#c8693f"/><rect x="24" y="104" width="52" height="11" rx="3" fill="#b5572f"/></svg>`;
-  let libros = leer('libros', []), deco = leer('deco', {}), abierto = null;
+#biblioteca {
+  padding: 16px;
+}
 
-  $('biblioteca').innerHTML = `
-    <div class="bib-cab"><p id="bibN" class="resumen"></p>
-      <button id="bibNuevo" class="btn-principal">+ Agregar libro</button></div>
-    <div id="mueble" class="mueble"></div>
-    <input type="file" id="dFile" accept="image/*" hidden>`;
+.bib-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
 
-  const V = ventana(`${cabModal('Mi libro')}
-    <div class="libro-form">
-      <label class="libro-foto"><img id="bImg"><span id="bImgT">${ICONOS.camara}<br>Foto del libro</span><input type="file" id="bFile" accept="image/*" hidden></label>
-      <div class="libro-datos">
-        <label class="campo">Título<input data-c="titulo"></label>
-        <label class="campo">Autor(a)<input data-c="autor"></label>
-        <label class="campo">Género<input data-c="genero"></label>
-      </div>
-    </div>
-    <label class="campo">Mi frase favorita<textarea data-c="frase" placeholder="La frase que más te marcó..."></textarea></label>
-    <div class="campo">Mi calificación<div id="bStars" class="estrellas"></div></div>
-    <button id="bDel" class="btn-borrar">Borrar libro</button>`, 'modal-libro');
+.bib-cab .resumen {
+  margin: 0;
+  opacity: 0.85;
+}
 
-  const libro = () => libros.find(l => l.id === abierto);
+.mueble {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(120, 82, 54, 0.14);
+  border: 1px solid rgba(120, 82, 54, 0.25);
+}
 
-  // Un libro de pie en el estante
-  function lomo(l) {
-    const b = document.createElement('button');
-    b.className = 'lomo';
-    b.dataset.v = l.v ?? l.id % 3;
-    b.style.cssText = `background-color:${COLORES[l.color % COLORES.length]};height:${l.alto}px;width:${l.ancho || 34}px`;
-    b.title = l.titulo || 'Sin título';
-    const s = document.createElement('span');
-    s.textContent = l.titulo || 'Sin título';
-    b.append(s);
-    b.onclick = () => abrir(l.id);
-    return b;
+.estante-f {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding-bottom: 10px;
+  border-bottom: 8px solid rgba(112, 72, 42, 0.45);
+  border-radius: 0 0 8px 8px;
+}
+
+.comp {
+  min-height: 175px;
+  padding: 8px 10px 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 10px 10px 0 0;
+}
+
+.comp-deco {
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.planta {
+  width: 78px;
+  height: auto;
+  display: block;
+}
+
+.lomo {
+  border: none;
+  border-radius: 6px 6px 2px 2px;
+  padding: 8px 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.18), 0 2px 5px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease, filter 0.15s ease;
+  flex-shrink: 0;
+}
+
+.lomo:hover {
+  transform: translateY(-6px);
+  filter: brightness(1.06);
+}
+
+.lomo span {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arte {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8px;
+}
+
+.poster {
+  width: 100%;
+  max-width: 120px;
+  height: 145px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(112, 72, 42, 0.45);
+  background-color: rgba(255, 255, 255, 0.45);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: inherit;
+}
+
+.modal-libro .libro-form {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.libro-foto {
+  width: 105px;
+  height: 140px;
+  border-radius: 10px;
+  border: 1.5px dashed currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.libro-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.libro-datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.estrellas {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.estrella {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  opacity: 0.35;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.estrella.llena,
+.estrella:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+@media (max-width: 640px) {
+  .estante-f {
+    grid-template-columns: 1fr;
   }
 
-  // Póster: tú pones tu propia imagen
-  function arte() {
-    const w = document.createElement('div');
-    w.className = 'arte';
-    const p = document.createElement('button');
-    p.className = 'poster';
-    p.title = 'Toca para poner tu póster';
-    if (deco.poster) p.style.backgroundImage = `url(${deco.poster})`;
-    else p.innerHTML = `${ICONOS.camara}<small>Tu póster</small>`;
-    p.onclick = () => $('dFile').click();
-    w.append(p);
-    return w;
+  .modal-libro .libro-form {
+    flex-direction: column;
+    align-items: center;
   }
-  $('dFile').onchange = e => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (f) leerImagen(f, 500, 0.8, url => { deco.poster = url; guardar('deco', deco); pintar(); });
-  };
-
-  // La estantería: mínimo 4 estantes, con divisiones, y crece si necesitas más
-  function pintar() {
-    const M = $('mueble');
-    M.innerHTML = '';
-    const cap = Math.max(3, Math.floor(((M.clientWidth - 28) / 3 - 26) / 43));
-    let i = 0, f = 0;
-    while (f < 4 || i < libros.length) {
-      const fila = document.createElement('div');
-      fila.className = 'estante-f';
-      for (let c = 0; c < 3; c++) {
-        const comp = document.createElement('div');
-        comp.className = 'comp';
-        if (f === 0 && c === 2) comp.append(arte());
-        else if (f === 1 && c === 0) { comp.classList.add('comp-deco'); comp.innerHTML = PLANTA; }
-        else { libros.slice(i, i + cap).forEach(l => comp.append(lomo(l))); i += cap; }
-        fila.append(comp);
-      }
-      M.append(fila);
-      f++;
-    }
-    const n = libros.length;
-    $('bibN').textContent = n ? n + (n === 1 ? ' libro' : ' libros') : 'Tu estante está vacío. Agrega tu primer libro.';
-  }
-  alMostrar.biblioteca = pintar;
-  window.addEventListener('resize', () => { if ($('biblioteca').classList.contains('activa')) pintar(); });
-
-  // Panel del libro
-  function estrellas() {
-    const cont = $('bStars');
-    cont.innerHTML = '';
-    for (let i = 1; i <= 5; i++) {
-      const s = document.createElement('button');
-      s.className = 'estrella' + (i <= libro().estrellas ? ' llena' : '');
-      s.innerHTML = ICONOS.estrella;
-      s.onclick = () => { libro().estrellas = libro().estrellas === i ? 0 : i; guardar('libros', libros); estrellas(); };
-      cont.append(s);
-    }
-  }
-  function verFoto(url) {
-    if (url) $('bImg').src = url; else $('bImg').removeAttribute('src');
-    $('bImg').style.display = url ? 'block' : 'none';
-    $('bImgT').style.display = url ? 'none' : 'block';
-  }
-  const campos = V.el.querySelectorAll('[data-c]');
-  function abrir(id) {
-    abierto = id;
-    campos.forEach(c => c.value = libro()[c.dataset.c] || '');
-    verFoto(libro().foto);
-    estrellas();
-    V.abrir();
-  }
-  campos.forEach(c => c.oninput = () => { libro()[c.dataset.c] = c.value; guardar('libros', libros); });
-
-  $('bibNuevo').onclick = () => {
-    libros.push({ id: Date.now(), titulo: '', autor: '', genero: '', frase: '', estrellas: 0, foto: '',
-      color: Math.floor(Math.random() * COLORES.length), v: Math.floor(Math.random() * 3),
-      alto: 105 + Math.floor(Math.random() * 60), ancho: 28 + Math.floor(Math.random() * 13) });
-    guardar('libros', libros);
-    abrir(libros[libros.length - 1].id);
-  };
-  $('bFile').onchange = e => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (f) leerImagen(f, 400, 0.8, url => { libro().foto = url; guardar('libros', libros); verFoto(url); });
-  };
-  $('bDel').onclick = () => {
-    if (!confirm('¿Seguro que quieres borrar este libro?')) return;
-    libros = libros.filter(l => l.id !== abierto);
-    guardar('libros', libros);
-    V.cerrar();
-  };
-  V.alCerrar = () => { abierto = null; pintar(); };
-})();
+}
