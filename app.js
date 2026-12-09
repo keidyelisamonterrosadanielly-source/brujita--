@@ -41,12 +41,19 @@ function mostrar(id) {
   if (alMostrar[id]) alMostrar[id]();
 }
 
-// Guardado pequeño (localStorage)
+// Guardado conectado a la nube (Supabase via window.nube) + respaldo local
 function guardar(clave, valor) {
+  if (window.nube && typeof window.nube.set === 'function') {
+    window.nube.set(clave, valor);
+  }
   try { localStorage.setItem(clave, JSON.stringify(valor)); }
-  catch { alert('No hay espacio para guardar esto. Prueba con una foto más pequeña.'); }
+  catch { /* si localStorage se llena, la nube sigue guardando */ }
 }
+
 function leer(clave, porDefecto) {
+  if (window.nube && window.nube.cache && clave in window.nube.cache && window.nube.cache[clave] !== undefined) {
+    return window.nube.cache[clave] ?? porDefecto;
+  }
   try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; }
   catch { return porDefecto; }
 }
