@@ -1,0 +1,81 @@
+@media (max-width: 800px) {
+  body { flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+
+  /* Menú abajo, con scroll de lado */
+  .menu { order: 2; width: 100%; height: auto; flex-direction: row; align-items: stretch; padding: 0; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; scrollbar-width: none; }
+  .menu::-webkit-scrollbar { display: none; }
+  .logo, .menu .punto { display: none; }
+  .menu > button { flex: 0 0 auto; width: auto; min-width: 68px; flex-direction: column; justify-content: center; gap: 3px; padding: 9px 6px; font-size: 10px; letter-spacing: 0; }
+  .menu .texto { flex: none; }
+  .colores { margin: 0 0 0 auto; padding: 0 12px; align-items: center; flex-shrink: 0; gap: 8px; }
+  .tema-btn { width: 22px; height: 22px; }
+
+  /* Contenido */
+  .contenido { order: 1; flex: 1; min-height: 0; height: auto; padding: 14px; }
+  .contenido h1 { font-size: 24px; }
+  .buscador { min-width: 0; width: 100%; box-sizing: border-box; }
+  .modal { padding: 16px; max-height: 92vh; }
+  .hoja { padding: 16px; }
+
+  /* Perfil */
+  .portada { height: 130px; }
+  .cabecera { flex-direction: column; align-items: flex-start; gap: 6px; margin: -48px 6px 14px; }
+  .foto { width: 96px; height: 96px; }
+  .datos { padding-top: 0; width: 100%; }
+  .datos input { font-size: 18px; }
+
+  /* Calendario: solo rayitas de colores */
+  .cal-cabecera { gap: 10px; }
+  .cal-cabecera h1 { min-width: 0; font-size: 20px; }
+  .cal-semana { gap: 3px; font-size: 10px; letter-spacing: 0; }
+  .cal-grid { gap: 3px; grid-auto-rows: minmax(62px, 1fr); }
+  .cal-dia { padding: 3px; gap: 2px; border-radius: 6px; }
+  .cal-num { font-size: 12px; width: 20px; height: 20px; }
+  .cal-tarea { font-size: 0; height: 5px; padding: 0; border-radius: 3px; background: var(--celeste); border-left: none; }
+  .cal-tarea.cumplida { background: var(--verde); }
+  .cal-tarea.no { background: var(--rojo); }
+  .cal-cumple { padding: 1px 3px; }
+  .cal-cumple span, .cal-mas { display: none; }
+
+  /* Ventanita del libro */
+  .libro-form { flex-direction: column; align-items: center; }
+  .libro-datos { width: 100%; }
+
+  /* Temas */
+  .temas-zona { flex-direction: column; }
+  .temas-lista, .pizarra { width: 100%; }
+  #tPizarra .hoja { height: 400px; }
+  .libro-add .ic { width: 60px; height: 60px; }
+
+  /* Biblioteca: la estantería se desliza de lado */
+  .mueble { border-width: 8px; overflow-x: auto; min-height: 520px; }
+  .estante-f { min-width: 640px; }
+
+  /* Lo que sigue lleva !important porque cada panel trae sus propios estilos */
+  .flotante { right: 14px !important; bottom: 76px !important; width: 60px !important; height: 60px !important; }
+  .flotante .ic { width: 36px !important; height: 36px !important; }
+
+  .en-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)) !important; gap: 16px 8px !important; }
+  .en-carp svg { width: 90px !important; height: 76px !important; }
+
+  .lb-fila { flex-direction: column !important; }
+  .lb-subir { width: 100% !important; height: 220px !important; }
+  .lb-texto { height: 240px !important; }
+  .lb-img { width: 90px !important; height: 120px !important; }
+  .lb-card { gap: 14px !important; }
+  .lb-tit { font-size: 18px !important; }
+
+  .nt-card.c1, .nt-card.c2 { width: 100% !important; min-width: 0 !important; flex: none !important; }
+  .nt-corte { grid-template-columns: minmax(80px, 1.2fr) repeat(3, minmax(48px, 1fr)) !important; gap: 6px !important; }
+  .nt-prop { grid-template-columns: 110px 1fr auto !important; }
+  .nt-peek { padding: 16px !important; }
+  .nt-ptit { font-size: 26px !important; }
+  .nt-h { font-size: 26px !important; }
+
+  .ct-nav h2 { min-width: 0 !important; font-size: 22px !important; }
+  .ct-form { grid-template-columns: 1fr !important; }
+  .ct-stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .ct-ring { width: 84px !important; height: 84px !important; }
+  .ct-goal { gap: 14px !important; }
+  .ct-col:not(:nth-child(5n)) span { visibility: hidden; }
+}
