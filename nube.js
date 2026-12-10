@@ -126,4 +126,4 @@
   }
 
   sb.auth.getSession().then(({ data }) => data.session ? iniciar(data.session) : verForm());
-})();s
+})();
