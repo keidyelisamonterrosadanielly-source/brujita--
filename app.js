@@ -41,40 +41,12 @@ function mostrar(id) {
   if (alMostrar[id]) alMostrar[id]();
 }
 
-// Guardado conectado a la nube (Supabase via window.nube) + respaldo local
-function guardar(clave, valor) {
-  if (window.nube && typeof window.nube.set === 'function') {
-    window.nube.set(clave, valor);
-  }
-  try { localStorage.setItem(clave, JSON.stringify(valor)); }
-  catch { /* si localStorage se llena, la nube sigue guardando */ }
-}
-
-function leer(clave, porDefecto) {
-  if (window.nube && window.nube.cache && clave in window.nube.cache && window.nube.cache[clave] !== undefined) {
-    return window.nube.cache[clave] ?? porDefecto;
-  }
-  try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; }
-  catch { return porDefecto; }
-}
-
-// Guardado grande (IndexedDB): archivos, temas y notas con imágenes
-const bd = new Promise(ok => {
-  try {
-    const r = indexedDB.open('brujita', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('d');
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => ok(null);
-  } catch { ok(null); }
-});
-const bdOp = (modo, f) => bd.then(db => !db ? null : new Promise(ok => {
-  const t = db.transaction('d', modo), q = f(t.objectStore('d'));
-  t.oncomplete = () => ok(q.result);
-  t.onerror = t.onabort = () => ok(null);
-}));
-const bdGet = async (k, def) => (await bdOp('readonly', s => s.get(k))) ?? def;
-const bdSet = (k, v) => bdOp('readwrite', s => s.put(v, k));
-const bdDel = k => bdOp('readwrite', s => s.delete(k));
+// Guardado en la nube (Supabase), lo maneja nube.js
+function guardar(clave, valor) { nube.set(clave, valor); }
+function leer(clave, porDefecto) { return nube.cache[clave] ?? porDefecto; }
+const bdGet = (k, def) => nube.get(k, def);
+const bdSet = (k, v) => nube.set(k, v);
+const bdDel = k => nube.del(k);
 
 async function abrirGuardado(clave) {
   const f = await bdGet(clave, null);
