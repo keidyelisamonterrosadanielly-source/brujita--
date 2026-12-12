@@ -64,12 +64,11 @@
     vis.forEach(n => {
       const c = document.createElement('button');
       c.className = 'lb-card';
-      c.innerHTML = '<span class="lb-img"></span><span class="lb-cuerpo"><b class="lb-tit"></b><span class="lb-prev"></span><small></small></span>';
+      c.innerHTML = '<span class="lb-img"></span><span class="lb-cuerpo"><b class="lb-tit"></b><span class="lb-prev"></span></span>';
       const m = c.querySelector('.lb-img');
       if (n.img) m.style.backgroundImage = `url(${n.img})`; else m.classList.add('lb-sin');
       c.querySelector('.lb-tit').textContent = n.titulo || 'Escribir tema';
       c.querySelector('.lb-prev').textContent = soloTexto(n.html);
-      c.querySelector('small').textContent = new Date(n.id).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
       c.onclick = () => abrir(n.id);
       L.append(c);
     });
