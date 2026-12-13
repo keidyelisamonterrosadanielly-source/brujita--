@@ -20,7 +20,10 @@
 #lgCrear{background:transparent;color:#0a9086;border:2px solid #a6ddee!important}
 #lgMsg{min-height:18px;font-size:13px;color:#d64545}
 #lgCarga{color:#fff;font-size:18px;margin:0}
-.aviso-nube{position:fixed;left:16px;bottom:16px;z-index:101;padding:10px 16px;border-radius:10px;background:#111;color:#fff;font-size:14px}`;
+.aviso-nube{position:fixed;left:16px;bottom:16px;z-index:101;padding:10px 16px;border-radius:10px;background:#111;color:#fff;font-size:14px}
+.btn-salir-top{position:fixed;top:12px;right:14px;z-index:90;width:36px;height:36px;border:none;border-radius:50%;background:rgba(255,255,255,.9);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:transform .15s,background .15s}
+.btn-salir-top:hover{transform:scale(1.06);background:#fff}
+.btn-salir-top .ic{width:18px;height:18px}`;
   document.head.append(st);
 
   const aviso = t => {
@@ -117,11 +120,14 @@
     data.forEach(r => nube.cache[r.clave] = r.valor);
     for (const s of SCRIPTS) await cargar(s);
 
-    // Botón para salir, en el menú
+    // Botón para salir arriba como ícono discreto
     const b = document.createElement('button');
-    b.innerHTML = `<span class="icono">${svg('<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>')}</span><span class="texto">Salir</span>`;
+    b.className = 'btn-salir-top';
+    b.title = 'Salir';
+    b.setAttribute('aria-label', 'Salir');
+    b.innerHTML = svg('<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>');
     b.onclick = async () => { await sb.auth.signOut(); location.reload(); };
-    document.querySelector('.colores').before(b);
+    document.body.append(b);
     login.remove();
   }
 
