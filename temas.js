@@ -1,17 +1,16 @@
 (async () => {
   const COL = ['#e4572e', '#f3a712', '#4caf7d', '#2f7fa8', '#8e5fc4', '#d9528a', '#2b8a8a', '#7a5c3e'];
-  let temas = await bdGet('temas', []), tl = leer('tlibros', []), sel = null, filtro = '', rango = null, tmr, portadaDe = null;
+  let temas = await bdGet('temas', []), tl = leer('tlibros', []), sel = null, filtro = '', rango = null, tmr, reemplazarDe = null;
 
   const st = document.createElement('style');
   st.textContent = `
 .portada-l{width:120px;height:170px}
-.libro-card .cam{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;border:none;background:#111;color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
-.libro-card:hover .cam{display:flex}
-.libro-card .cam .ic{width:14px;height:14px}`;
+.libro-card{position:relative}
+.libro-card .upd{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;border:none;background:#111;color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;font-size:12px}
+.libro-card:hover .upd{display:flex}`;
   document.head.append(st);
 
   $('temas').innerHTML = `
-    <div class="secc-titulo"><h2>Libros</h2></div>
     <div class="libros-fila" id="tLibros"></div>
     <div class="linea"></div>
     <div class="secc-titulo"><label class="buscador">${ICONOS.lupa}<input id="tBus" placeholder="Buscar por tema o etiqueta..."></label></div>
@@ -27,7 +26,7 @@
       <div class="pizarra" id="tPizarra"></div>
     </div>
     <input type="file" id="tFile" hidden>
-    <input type="file" id="tPort" accept="image/*" hidden>
+    <input type="file" id="tReemplazar" hidden>
     <input type="file" id="tImg" accept="image/*" hidden>`;
 
   const salvar = () => bdSet('temas', temas);
@@ -58,6 +57,18 @@
     } catch { return ''; }
   }
 
+  async function aplicarPortada(f, reg) {
+    const poner = url => {
+      if (url) {
+        reg.portada = url;
+        guardar('tlibros', tl);
+        pintarLibros();
+      }
+    };
+    if (f.type.startsWith('image/')) leerImagen(f, 300, 0.8, poner);
+    else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) poner(await portadaPdf(f));
+  }
+
   // ----- Libros de arriba -----
   function pintarLibros() {
     const L = $('tLibros');
@@ -69,6 +80,7 @@
     add.onclick = () => $('tFile').click();
     L.append(add);
     tl.forEach(l => {
+      const claveLibro = 'tl' + l.id;
       const c = document.createElement('div');
       c.className = 'libro-card';
       c.title = l.nombre;
@@ -76,39 +88,55 @@
       p.className = 'portada-l';
       if (l.portada) p.style.backgroundImage = `url(${l.portada})`;
       else { p.style.backgroundColor = l.color; p.textContent = l.nombre.replace(/\.[^.]+$/, ''); }
-      p.onclick = () => abrirGuardado('tl' + l.id);
-      const cam = document.createElement('button');
-      cam.className = 'cam'; cam.title = 'Poner portada'; cam.innerHTML = ICONOS.camara;
-      cam.onclick = () => { portadaDe = l; $('tPort').click(); };
+      p.onclick = () => abrirGuardado(claveLibro);
+
+      const upd = document.createElement('button');
+      upd.className = 'upd';
+      upd.title = 'Subir versión editada';
+      upd.textContent = '↻';
+      upd.onclick = ev => {
+        ev.stopPropagation();
+        reemplazarDe = l;
+        $('tReemplazar').click();
+      };
+
       const x = document.createElement('button');
       x.className = 'x'; x.title = 'Quitar'; x.innerHTML = ICONOS.x;
       x.onclick = async () => {
         if (!confirm('¿Quitar este libro?')) return;
         tl = tl.filter(k => k.id !== l.id);
         guardar('tlibros', tl);
-        await bdDel('tl' + l.id);
+        await bdDel(claveLibro);
         pintarLibros();
       };
-      c.append(p, cam, x);
+      c.append(p, upd, x);
       L.append(c);
     });
   }
+
   $('tFile').onchange = async e => {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
     const id = Date.now();
-    await bdSet('tl' + id, f);
+    const claveLibro = 'tl' + id;
+    await bdSet(claveLibro, f);
     const reg = { id, nombre: f.name, color: COL[tl.length % COL.length], portada: '' };
     tl.push(reg); guardar('tlibros', tl); pintarLibros();
-    const poner = url => { if (url) { reg.portada = url; guardar('tlibros', tl); pintarLibros(); } };
-    if (f.type.startsWith('image/')) leerImagen(f, 300, 0.8, poner);
-    else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) poner(await portadaPdf(f));
+    await aplicarPortada(f, reg);
   };
-  $('tPort').onchange = e => {
+
+  $('tReemplazar').onchange = async e => {
     const f = e.target.files[0];
     e.target.value = '';
-    if (f && portadaDe) leerImagen(f, 300, 0.8, url => { portadaDe.portada = url; guardar('tlibros', tl); pintarLibros(); });
+    if (!f || !reemplazarDe) return;
+    const reg = reemplazarDe;
+    reemplazarDe = null;
+    await bdSet('tl' + reg.id, f);
+    reg.nombre = f.name;
+    guardar('tlibros', tl);
+    pintarLibros();
+    await aplicarPortada(f, reg);
   };
 
   // ----- Lista de temas -----
