@@ -159,26 +159,51 @@ $('metaBtn').onclick = agregarMeta;
 $('metaInput').addEventListener('keydown', e => { if (e.key === 'Enter') agregarMeta(); });
 pintarMetas();
 
-// ===== CALENDARIO 2027 =====
-const ANIO = 2027;
+// ===== CALENDARIO (varios años) =====
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-let tareas = leer('tareas', {});     // por fecha: "2027-07-26"
-let cumples = leer('cumples', {});   // por mes-día: "07-26" (se repite cada año)
+let tareas = leer('tareas', {});        // por fecha completa, por ejemplo "2027-07-26": cada año guarda lo suyo
+let cumples = leer('cumples', {});      // por mes-día, por ejemplo "07-26": se repite cada año
+let aniosExtra = leer('calAnios', []);  // los años que agregas con "+ Año"
+if (!Array.isArray(aniosExtra)) aniosExtra = [];
 let mesActual = 0, diaAbierto = null;
 const hoy = new Date();
-if (hoy.getFullYear() === ANIO) mesActual = hoy.getMonth();
 const dos = n => String(n).padStart(2, '0');
-const claveDia = (m, d) => `${ANIO}-${dos(m + 1)}-${dos(d)}`;
+
+// Años disponibles: 2027, los que agregaste y cualquiera donde ya tengas tareas guardadas
+const listaAnios = () => {
+  const s = new Set([Math.max(2027, hoy.getFullYear()), ...aniosExtra.map(Number)]);
+  Object.keys(tareas).forEach(k => s.add(Number(k.slice(0, 4))));
+  return [...s].filter(a => a > 1999 && a < 2200).sort((a, b) => a - b);
+};
+let anio = listaAnios().includes(hoy.getFullYear()) ? hoy.getFullYear() : listaAnios()[0];
+if (hoy.getFullYear() === anio) mesActual = hoy.getMonth();
+const claveDia = (m, d) => `${anio}-${dos(m + 1)}-${dos(d)}`;
 const claveCumple = (m, d) => `${dos(m + 1)}-${dos(d)}`;
 
+// Selector de año: discreto, arriba a la derecha del calendario
+const estiloAnios = document.createElement('style');
+estiloAnios.textContent = `
+.cal-anios{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:6px}
+.cal-anios select{padding:5px 8px;border:1px solid var(--celeste);border-radius:8px;background:#fff;color:#111;font-size:13px}
+.cal-anios button{border:none;background:none;color:var(--turquesa);font-size:13px;cursor:pointer;padding:4px}
+.cal-anios button:hover{text-decoration:underline}`;
+document.head.append(estiloAnios);
+const barraAnios = document.createElement('div');
+barraAnios.className = 'cal-anios';
+barraAnios.innerHTML = '<select id="calAnio" title="Año"></select><button id="calMas" title="Agregar el año siguiente">+ Año</button>';
+$('calendario').prepend(barraAnios);
+
 function pintarCalendario() {
-  $('mesTitulo').textContent = MESES[mesActual] + ' ' + ANIO;
-  $('mesAnterior').disabled = mesActual === 0;
-  $('mesSiguiente').disabled = mesActual === 11;
+  const lista = listaAnios();
+  $('calAnio').innerHTML = lista.map(a => `<option value="${a}">${a}</option>`).join('');
+  $('calAnio').value = anio;
+  $('mesTitulo').textContent = MESES[mesActual] + ' ' + anio;
+  $('mesAnterior').disabled = mesActual === 0 && !lista.includes(anio - 1);
+  $('mesSiguiente').disabled = mesActual === 11 && !lista.includes(anio + 1);
   const grid = $('calGrid');
   grid.innerHTML = '';
-  const espacios = (new Date(ANIO, mesActual, 1).getDay() + 6) % 7;  // la semana empieza el lunes
-  const totalDias = new Date(ANIO, mesActual + 1, 0).getDate();
+  const espacios = (new Date(anio, mesActual, 1).getDay() + 6) % 7;  // la semana empieza el lunes
+  const totalDias = new Date(anio, mesActual + 1, 0).getDate();
   for (let i = 0; i < espacios; i++) {
     const v = document.createElement('div');
     v.className = 'cal-dia cal-vacio';
@@ -187,7 +212,7 @@ function pintarCalendario() {
   for (let dia = 1; dia <= totalDias; dia++) {
     const celda = document.createElement('div');
     celda.className = 'cal-dia';
-    if (hoy.getFullYear() === ANIO && hoy.getMonth() === mesActual && hoy.getDate() === dia) celda.classList.add('cal-hoy');
+    if (hoy.getFullYear() === anio && hoy.getMonth() === mesActual && hoy.getDate() === dia) celda.classList.add('cal-hoy');
     const num = document.createElement('div');
     num.className = 'cal-num';
     num.textContent = dia;
@@ -204,15 +229,15 @@ function pintarCalendario() {
       celda.append(chip);
     });
 
-    const lista = tareas[claveDia(mesActual, dia)] || [];
+    const lista2 = tareas[claveDia(mesActual, dia)] || [];
     const cupo = 3 - verCumples.length;
-    lista.slice(0, cupo).forEach(t => {
+    lista2.slice(0, cupo).forEach(t => {
       const f = document.createElement('div');
       f.className = 'cal-tarea ' + t.estado;
       f.textContent = t.texto;
       celda.append(f);
     });
-    const extras = Math.max(0, losCumples.length - 2) + Math.max(0, lista.length - cupo);
+    const extras = Math.max(0, losCumples.length - 2) + Math.max(0, lista2.length - cupo);
     if (extras > 0) {
       const mas = document.createElement('div');
       mas.className = 'cal-mas';
@@ -223,14 +248,37 @@ function pintarCalendario() {
     grid.append(celda);
   }
 }
-$('mesAnterior').onclick = () => { if (mesActual > 0) { mesActual--; pintarCalendario(); } };
-$('mesSiguiente').onclick = () => { if (mesActual < 11) { mesActual++; pintarCalendario(); } };
+
+// Meses y años: al pasar de diciembre a enero cambia de año si ese año existe
+$('mesAnterior').onclick = () => {
+  if (mesActual > 0) mesActual--;
+  else if (listaAnios().includes(anio - 1)) { anio--; mesActual = 11; }
+  pintarCalendario();
+};
+$('mesSiguiente').onclick = () => {
+  if (mesActual < 11) mesActual++;
+  else if (listaAnios().includes(anio + 1)) { anio++; mesActual = 0; }
+  pintarCalendario();
+};
+$('calAnio').onchange = e => {
+  anio = Number(e.target.value);
+  mesActual = hoy.getFullYear() === anio ? hoy.getMonth() : 0;
+  pintarCalendario();
+};
+$('calMas').onclick = () => {
+  const n = Math.max(...listaAnios()) + 1;
+  aniosExtra.push(n);
+  guardar('calAnios', aniosExtra);
+  anio = n;
+  mesActual = 0;
+  pintarCalendario();
+};
 
 // Panel del día
 const modal = $('modalDia'), tareaInput = $('tareaInput'), cumpleInput = $('cumpleInput');
 function abrirDia(dia) {
   diaAbierto = dia;
-  $('modalTitulo').textContent = new Date(ANIO, mesActual, dia).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('modalTitulo').textContent = new Date(anio, mesActual, dia).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   modal.classList.add('abierto');
   pintarTareasDia();
   pintarCumplesDia();
