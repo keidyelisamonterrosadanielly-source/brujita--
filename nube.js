@@ -1,6 +1,6 @@
 (() => {
   const sb = supabase.createClient('https://vcqtnikujrxffzzdwfeh.supabase.co', 'sb_publishable_OUC2KATnMkL_2vj8CsyDaw_TBp2wKAg');
-  const SCRIPTS = ['app.js', 'ensayos.js', 'notas.js', 'temas.js', 'libreta.js', 'biblioteca.js', 'control.js', 'colores.js', 'modo.js', 'perfil2.js'];
+  const SCRIPTS = ['app.js', 'ensayos.js', 'notas.js', 'temas.js', 'libreta.js', 'biblioteca.js', 'control.js', 'colores.js','rachas.js', 'modo.js', 'perfil2.js'];
   const esArchivo = k => /^(e|tl)\d/.test(k);
   const g = id => document.getElementById(id);
   const cola = {};
