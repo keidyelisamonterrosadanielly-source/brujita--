@@ -1,10 +1,32 @@
 (async () => {
   const COL = ['#e4572e', '#f3a712', '#4caf7d', '#2f7fa8', '#8e5fc4', '#d9528a', '#2b8a8a', '#7a5c3e'];
-  const PALETA = [
-    '#0ea5e9', '#16a34a', '#eab308', '#f97316', '#e07a5f', '#a855f7', '#818cf8',
-    '#2dd4bf', '#bef264', '#fef08a', '#fed7aa', '#fbcfe8', '#e9d5ff', '#ddd6fe',
-    '#f3f4f6', '#d1d5db', '#9ca3af', '#6b7280', '#4b5563', '#374151', '#111827'
+  const MARCADORES = [
+    { nom: 'Amarillo', hex: '#facc15', tipo: 'resaltar' },
+    { nom: 'Celeste',  hex: '#38bdf8', tipo: 'resaltar' },
+    { nom: 'Azul',     hex: '#3b82f6', tipo: 'resaltar' },
+    { nom: 'Rosa',     hex: '#f472b6', tipo: 'resaltar' },
+    { nom: 'Naranja',  hex: '#fb923c', tipo: 'resaltar' },
+    { nom: 'Verde',    hex: '#4ade80', tipo: 'resaltar' },
+    { nom: 'Lila',     hex: '#c084fc', tipo: 'resaltar' },
+    { nom: 'Rojo',     hex: '#f87171', tipo: 'resaltar' }
   ];
+
+  const SVG = {
+    resaltar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h3l6-6"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>`,
+    subrayar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M4 20h16"/></svg>`,
+    tachar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><path d="M4 12h16"/></svg>`,
+    lapiz1: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+    lapiz2: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`,
+    recorte: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 9v6"/><path d="M9 12h6"/></svg>`,
+    clip: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+    borrador: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>`,
+    rotar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
+    fullscreen: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`,
+    mas: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+    menos: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>`,
+    dosPaginas: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="4" width="8.5" height="16" rx="1.5"/><rect x="13" y="4" width="8.5" height="16" rx="1.5"/><path d="M6 8h1.5M16.5 8H18"/></svg>`,
+    ajustes: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`
+  };
 
   const leerNotasLocal = () => {
     try { return JSON.parse(localStorage.getItem('brujita_pdfNotas') || '{}'); }
@@ -30,65 +52,68 @@
   } catch {}
   if (!pdfNotas || typeof pdfNotas !== 'object' || Array.isArray(pdfNotas)) pdfNotas = {};
 
-  let sel = null, filtro = '', rango = null, tmr, reemplazarDe = null;
+  let sel = null, filtro = '', rango = null, tmr, reemplazarDe = null, portadaDe = null;
 
   const st = document.createElement('style');
   st.textContent = `
 .portada-l{width:120px;height:170px}
 .libro-card{position:relative}
-.libro-card .upd{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;border:none;background:#111;color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;font-size:12px}
-.libro-card:hover .upd{display:flex}
+.libro-card .upd,.libro-card .cov{position:absolute;top:-8px;width:27px;height:27px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:#20242b;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-size:13px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.libro-card .upd{left:-8px;opacity:0;pointer-events:none;transition:opacity .18s}
+.libro-card .cov{left:22px}
+.libro-card:hover .upd{opacity:1;pointer-events:auto}
+.libro-card .cov:hover,.libro-card .upd:hover{background:var(--turquesa,#0d9488)}
 
 /* Visor PDF pantalla completa */
-.pdf-modal{position:fixed;inset:0;z-index:9999;background:#14161a;color:#f3f4f6;display:grid;grid-template-rows:48px 1fr;overflow:hidden}
-.pdf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;background:#1d2026;border-bottom:1px solid rgba(255,255,255,.08)}
+.pdf-modal{position:fixed;inset:0;z-index:9999;background:#121418;color:#f3f4f6;display:grid;grid-template-rows:48px 44px 1fr;overflow:hidden}
+.pdf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;background:#1b1e24;border-bottom:1px solid rgba(255,255,255,.08)}
 .pdf-top-g{display:flex;align-items:center;gap:8px;min-width:0}
-.pdf-titulo{font-size:13px;font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
-.pdf-estado{font-size:11px;opacity:.7;white-space:nowrap}
-.pdf-btn{border:1px solid rgba(255,255,255,.14);background:#282c34;color:#f3f4f6;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pdf-titulo{font-size:13px;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.92}
+.pdf-estado{font-size:11px;opacity:.72;white-space:nowrap}
+.pdf-btn{border:1px solid rgba(255,255,255,.14);background:#262a33;color:#f3f4f6;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pdf-btn:hover{background:#343944}
 .pdf-btn.prim{background:var(--turquesa,#0d9488);border-color:transparent;color:#fff;font-weight:600}
-.pdf-ir-in{width:118px;padding:4px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#14161a;color:#fff;font-size:12px}
+.pdf-ir-in{width:124px;padding:4px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#121418;color:#fff;font-size:12px}
 .pdf-ir-in::placeholder{color:rgba(255,255,255,.45)}
 
+/* Barra estética de marcadores */
+.pdf-markers{display:flex;align-items:center;gap:8px;padding:0 14px;background:#16191f;border-bottom:1px solid rgba(255,255,255,.07);overflow-x:auto}
+.pdf-mk{position:relative;width:30px;height:34px;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;border-radius:6px}
+.pdf-mk:hover{background:rgba(255,255,255,.06)}
+.pdf-mk.on{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.pdf-mk-cuerpo{width:16px;height:14px;border-radius:3px 3px 0 0;border:1px solid rgba(0,0,0,.25)}
+.pdf-mk-punta{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid var(--mk,#facc15)}
+.pdf-mk-sep{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 4px}
+
 .pdf-body{position:relative;display:grid;grid-template-columns:52px 1fr 52px;height:100%;overflow:hidden}
-.pdf-rail{background:#1d2026;border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;padding:10px 4px;gap:8px;z-index:2}
+.pdf-rail{background:#1b1e24;border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;padding:10px 4px;gap:8px;z-index:2}
 .pdf-rail.der{border-right:none;border-left:1px solid rgba(255,255,255,.08)}
-.pdf-tool{width:38px;height:38px;border-radius:9px;border:1px solid transparent;background:transparent;color:#e5e7eb;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pdf-tool{width:38px;height:38px;border-radius:9px;border:1px solid transparent;background:transparent;color:#e5e7eb;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .pdf-tool:hover{background:rgba(255,255,255,.08)}
 .pdf-tool.on{background:#2563eb;color:#fff}
 .pdf-tool.borrador.on{background:#db2777;color:#fff}
-.pdf-dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.65)}
+.pdf-tool.recorte.on{background:#0d9488;color:#fff}
+.pdf-color-wrap{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.pdf-color-btn{width:23px;height:23px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:#f97316;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 2px 7px rgba(0,0,0,.35);cursor:pointer;padding:0}
+.pdf-color-btn:hover{transform:scale(1.1)}
+.pdf-color-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .pdf-sep{width:24px;height:1px;background:rgba(255,255,255,.12);margin:2px 0}
 
-.pdf-pop{position:fixed;top:64px;left:62px;z-index:10002;background:#24272e;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;box-shadow:0 12px 28px rgba(0,0,0,.45);display:none;width:214px}
-.pdf-pop.open{display:block}
-.pdf-pop-t{font-size:11px;opacity:.8;margin-bottom:8px;font-weight:600}
-.pdf-grid-col{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.pdf-sw{width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,.15);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
-.pdf-sw.on{outline:2px solid #fff;outline-offset:1px}
-
-.pdf-menu{position:fixed;top:64px;right:62px;z-index:10002;background:#24272e;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px;min-width:215px;box-shadow:0 12px 28px rgba(0,0,0,.45);display:none;flex-direction:column;gap:2px}
-.pdf-menu.open{display:flex}
-.pdf-menu button{border:none;background:transparent;color:#f3f4f6;padding:8px 10px;border-radius:7px;text-align:left;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.pdf-menu button:hover{background:rgba(255,255,255,.08)}
-
-.pdf-stage{overflow:auto;padding:18px;display:flex;justify-content:center;align-items:flex-start;gap:18px;background:#14161a}
-.pdf-stage.oscuro-pag .pdf-wrap-pag canvas:first-child{filter:invert(.9) hue-rotate(180deg)}
+.pdf-stage{overflow:auto;padding:18px;display:flex;justify-content:center;align-items:flex-start;gap:18px;background:#121418}
 .pdf-pages{display:flex;gap:18px;align-items:flex-start;flex-wrap:nowrap}
 .pdf-wrap-pag{position:relative;display:inline-block;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
 .pdf-wrap-pag canvas:first-child{display:block}
 .pdf-layer{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
 .pdf-layer.borrador{cursor:cell}
 
-/* Pin limpio: solo ícono, sin texto tapando la hoja */
-.pdf-nota-pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #111;background:#fef08a;color:#111;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;z-index:3;padding:0}
+/* Clip limpio en la página: solo ícono, sin tapar el texto */
+.pdf-nota-pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(0,0,0,.35);background:#fef08a;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;z-index:3;padding:0}
 .pdf-nota-pin:hover{transform:translate(-50%,-50%) scale(1.12)}
 
-/* Burbuja de lectura/edición al presionar el pin */
 .pdf-nota-box{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10003;width:min(420px,92vw);background:#232730;color:#f3f4f6;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;box-shadow:0 14px 36px rgba(0,0,0,.55);display:none;flex-direction:column;gap:8px}
 .pdf-nota-box.open{display:flex}
-.pdf-nota-box textarea{width:100%;min-height:74px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#14161a;color:#fff;padding:8px 10px;font:13px/1.45 inherit;resize:vertical}
+.pdf-nota-box textarea{width:100%;min-height:74px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:#121418 !important;color:#f9fafb !important;-webkit-text-fill-color:#f9fafb !important;caret-color:#fff;padding:8px 10px;font-family:Arial,sans-serif;font-size:13px;line-height:1.45;resize:vertical;opacity:1}
+.pdf-nota-box textarea::placeholder{color:#9ca3af !important;-webkit-text-fill-color:#9ca3af !important;opacity:1}
 .pdf-nota-act{display:flex;justify-content:flex-end;gap:8px}`;
   document.head.append(st);
 
@@ -109,6 +134,7 @@
     </div>
     <input type="file" id="tFile" hidden>
     <input type="file" id="tReemplazar" hidden>
+    <input type="file" id="tPortada" accept="image/*,application/pdf" hidden>
     <input type="file" id="tImg" accept="image/*" hidden>`;
 
   const salvar = () => bdSet('temas', temas);
@@ -183,20 +209,20 @@
       pdfNotas[key] = localActual[key];
     }
     if (!pdfNotas[key] || typeof pdfNotas[key] !== 'object') {
-      pdfNotas[key] = { pag: 1, marcas: {}, notas: {} };
+      pdfNotas[key] = { pag: 1, zoom: 1.25, rotacion: 0, dosPaginas: false, marcas: {}, notas: {} };
     }
     const estado = pdfNotas[key];
     if (!estado.marcas || typeof estado.marcas !== 'object') estado.marcas = {};
     if (!estado.notas || typeof estado.notas !== 'object') estado.notas = {};
 
     let pagActual = Math.min(Math.max(1, Number(estado.pag) || 1), doc.numPages);
-    let herramienta = 'resaltar'; // resaltar | subrayar | tachar | lapiz | nota | borrador
-    let colorHex = '#eab308';
-    let zoom = 1.25;
-    let rotacion = 0;
-    let dosPaginas = false;
-    let pagOscura = false;
-    let notaActiva = null; // { numPag, idx, ly, pinesEl }
+    let herramienta = 'resaltar'; // resaltar | subrayar | tachar | lapiz1 | lapiz2 | nota | borrador | recorte
+    let colorHex = MARCADORES[0].hex; // Color exclusivo de los marcadores y resaltados
+    let colorLapiz = '#f97316'; // Color independiente para los dos lápices
+    let zoom = Math.min(2.4, Math.max(0.7, Number(estado.zoom) || 1.25));
+    let rotacion = ((Number(estado.rotacion) || 0) % 360 + 360) % 360;
+    let dosPaginas = Boolean(estado.dosPaginas);
+    let notaActiva = null;
 
     const modal = document.createElement('div');
     modal.className = 'pdf-modal';
@@ -205,27 +231,43 @@
         <div class="pdf-top-g">
           <span class="pdf-titulo" title="${libro.nombre}">${libro.nombre}</span>
           <button type="button" class="pdf-btn" id="pdfPrev">◀</button>
-          <input type="text" class="pdf-ir-in" id="pdfIr" placeholder="Ej: pagina 40" title="Escribe el número o 'pagina 40'">
+          <input type="text" class="pdf-ir-in" id="pdfIr" placeholder="Ej: pagina 40" title="Escribe 40 o 'pagina 40'">
           <span class="pdf-estado" id="pdfNum">${pagActual} / ${doc.numPages}</span>
           <button type="button" class="pdf-btn" id="pdfNext">▶</button>
           <span class="pdf-estado" id="pdfEstado"></span>
         </div>
         <div class="pdf-top-g">
-          <button type="button" class="pdf-btn" id="pdfFs">Pantalla completa</button>
+          <button type="button" class="pdf-btn" id="pdfFs" title="Pantalla completa">${SVG.fullscreen} Pantalla completa</button>
           <button type="button" class="pdf-btn prim" id="pdfClose">Guardar y salir</button>
         </div>
       </div>
 
+      <div class="pdf-markers" id="pdfMarkers">
+        ${MARCADORES.map((m, i) => `
+          <button type="button" class="pdf-mk ${i === 0 ? 'on' : ''}" data-c="${m.hex}" title="Marcador ${m.nom}" style="--mk:${m.hex}">
+            <span class="pdf-mk-cuerpo" style="background:${m.hex}"></span>
+            <span class="pdf-mk-punta"></span>
+          </button>
+        `).join('')}
+        <span class="pdf-mk-sep"></span>
+        <span class="pdf-estado">Elige marcador o herramienta lateral</span>
+      </div>
+
       <div class="pdf-body">
         <aside class="pdf-rail">
-          <button type="button" class="pdf-tool on" data-t="resaltar" title="Resaltar">🖍</button>
-          <button type="button" class="pdf-tool" data-t="subrayar" title="Subrayar">U̲</button>
-          <button type="button" class="pdf-tool" data-t="tachar" title="Tachar">S̶</button>
-          <button type="button" class="pdf-tool" data-t="lapiz" title="Dibujo libre">✎</button>
-          <button type="button" class="pdf-tool" data-t="nota" title="Poner pin de nota">📌</button>
-          <button type="button" class="pdf-tool borrador" data-t="borrador" title="Borrador">🧽</button>
+          <button type="button" class="pdf-tool on" data-t="resaltar" title="Resaltar">${SVG.resaltar}</button>
+          <button type="button" class="pdf-tool" data-t="subrayar" title="Subrayar">${SVG.subrayar}</button>
+          <button type="button" class="pdf-tool" data-t="tachar" title="Tachar">${SVG.tachar}</button>
+          <button type="button" class="pdf-tool" data-t="lapiz1" title="Lápiz para escribir">${SVG.lapiz1}</button>
+          <button type="button" class="pdf-tool" data-t="lapiz2" title="Lápiz fino para resolver">${SVG.lapiz2}</button>
+          <button type="button" class="pdf-tool recorte" data-t="recorte" title="Recortar y copiar imagen">${SVG.recorte}</button>
+          <button type="button" class="pdf-tool" data-t="nota" title="Poner clip de nota">${SVG.clip}</button>
+          <button type="button" class="pdf-tool borrador" data-t="borrador" title="Borrador">${SVG.borrador}</button>
           <div class="pdf-sep"></div>
-          <button type="button" class="pdf-tool" id="pdfColorBtn" title="Color"><span class="pdf-dot" id="pdfColorDot"></span></button>
+          <div class="pdf-color-wrap" title="Color de los lápices">
+            <button type="button" class="pdf-color-btn" id="pdfColorBtn" aria-label="Elegir color de los lápices"></button>
+            <input type="color" class="pdf-color-input" id="pdfColorInput" value="#f97316" aria-label="Color de los lápices">
+          </div>
         </aside>
 
         <main class="pdf-stage" id="pdfStage">
@@ -233,23 +275,12 @@
         </main>
 
         <aside class="pdf-rail der">
-          <button type="button" class="pdf-tool" id="pdfZoomIn" title="Acercar">+</button>
-          <button type="button" class="pdf-tool" id="pdfZoomOut" title="Alejar">−</button>
-          <button type="button" class="pdf-tool" id="pdfRot" title="Rotar">↻</button>
+          <button type="button" class="pdf-tool" id="pdfZoomIn" title="Acercar">${SVG.mas}</button>
+          <button type="button" class="pdf-tool" id="pdfZoomOut" title="Alejar">${SVG.menos}</button>
+          <button type="button" class="pdf-tool" id="pdfRot" title="Girar página">${SVG.rotar}</button>
           <div class="pdf-sep"></div>
-          <button type="button" class="pdf-tool" id="pdfVistaBtn" title="Vista y tema">⚙</button>
+          <button type="button" class="pdf-tool" id="pdfDosPag" title="Activar vista de dos páginas">${SVG.dosPaginas}</button>
         </aside>
-      </div>
-
-      <div class="pdf-pop" id="pdfPop">
-        <div class="pdf-pop-t">Color de marcado</div>
-        <div class="pdf-grid-col" id="pdfGridCol"></div>
-      </div>
-
-      <div class="pdf-menu" id="pdfMenu">
-        <button type="button" id="optDosPag">Vista de dos páginas <span id="chkDos"></span></button>
-        <button type="button" id="optPagOsc">Tema de página oscuro <span id="chkOsc"></span></button>
-        <button type="button" id="optAncho">Ajustar zoom base</button>
       </div>
 
       <div class="pdf-nota-box" id="pdfNotaBox">
@@ -267,30 +298,14 @@
     const stageEl = modal.querySelector('#pdfStage');
     const estTxt = modal.querySelector('#pdfEstado');
     const irIn = modal.querySelector('#pdfIr');
-    const popCol = modal.querySelector('#pdfPop');
-    const menuVista = modal.querySelector('#pdfMenu');
-    const dotCol = modal.querySelector('#pdfColorDot');
     const notaBox = modal.querySelector('#pdfNotaBox');
     const notaTxt = modal.querySelector('#pdfNotaTxt');
 
-    const pintarPaleta = () => {
-      dotCol.style.background = colorHex;
-      const g = modal.querySelector('#pdfGridCol');
-      g.innerHTML = PALETA.map(c =>
-        `<button type="button" class="pdf-sw ${c === colorHex ? 'on' : ''}" data-c="${c}" style="background:${c}">${c === colorHex ? '✓' : ''}</button>`
-      ).join('');
-      g.querySelectorAll('.pdf-sw').forEach(b => {
-        b.onclick = () => {
-          colorHex = b.dataset.c;
-          pintarPaleta();
-          popCol.classList.remove('open');
-        };
-      });
-    };
-    pintarPaleta();
-
     const guardarSilencioso = async () => {
       estado.pag = pagActual;
+      estado.zoom = zoom;
+      estado.rotacion = rotacion;
+      estado.dosPaginas = dosPaginas;
       pdfNotas[key] = estado;
       estTxt.textContent = 'Guardando…';
       await salvarNotasPdf();
@@ -312,6 +327,30 @@
       notaBox.classList.remove('open');
     };
 
+    const copiarRecorte = async (cv, ly, m) => {
+      const sx = Math.max(0, m.x * cv.width);
+      const sy = Math.max(0, m.y * cv.height);
+      const sw = Math.min(cv.width - sx, m.w * cv.width);
+      const sh = Math.min(cv.height - sy, m.h * cv.height);
+      if (sw < 8 || sh < 8) return;
+      const out = document.createElement('canvas');
+      out.width = Math.round(sw);
+      out.height = Math.round(sh);
+      const octx = out.getContext('2d');
+      octx.drawImage(cv, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      octx.drawImage(ly, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      const blobImg = await new Promise(res => out.toBlob(res, 'image/png'));
+      if (!blobImg) return;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobImg })]);
+        estTxt.textContent = 'Recorte copiado';
+      } catch {
+        const url = URL.createObjectURL(blobImg);
+        window.open(url, '_blank');
+        estTxt.textContent = 'Recorte listo';
+      }
+    };
+
     let trazoActivo = null;
     let borrandoArrastre = false;
 
@@ -323,19 +362,13 @@
         const toca = m.pts
           ? m.pts.some(p => Math.hypot(p.x - x, p.y - y) < 0.035)
           : (x >= m.x - 0.015 && x <= m.x + m.w + 0.015 && y >= m.y - 0.015 && y <= m.y + m.h + 0.015);
-        if (toca) {
-          lista.splice(i, 1);
-          cambio = true;
-        }
+        if (toca) { lista.splice(i, 1); cambio = true; }
       }
       if (!lista.length) delete estado.marcas[numPag];
 
       const notasPag = estado.notas[numPag] || [];
       for (let i = notasPag.length - 1; i >= 0; i--) {
-        if (Math.hypot(notasPag[i].x - x, notasPag[i].y - y) < 0.035) {
-          notasPag.splice(i, 1);
-          cambio = true;
-        }
+        if (Math.hypot(notasPag[i].x - x, notasPag[i].y - y) < 0.035) { notasPag.splice(i, 1); cambio = true; }
       }
       if (!notasPag.length) delete estado.notas[numPag];
 
@@ -348,10 +381,10 @@
       lctx.clearRect(0, 0, ly.width, ly.height);
       const lista = estado.marcas[numPag] || [];
       lista.forEach(m => {
-        if (m.tipo === 'lapiz' && Array.isArray(m.pts) && m.pts.length > 1) {
+        if ((m.tipo === 'lapiz1' || m.tipo === 'lapiz2') && Array.isArray(m.pts) && m.pts.length > 1) {
           lctx.beginPath();
-          lctx.strokeStyle = hexRgba(m.c || colorHex, 0.78);
-          lctx.lineWidth = Math.max(2, (m.g || 3) * (ly.width / 800));
+          lctx.strokeStyle = hexRgba(m.c || colorLapiz, m.tipo === 'lapiz1' ? 0.9 : 0.72);
+          lctx.lineWidth = Math.max(1.5, (m.tipo === 'lapiz1' ? 3.5 : 2) * (ly.width / 800));
           lctx.lineCap = 'round';
           lctx.lineJoin = 'round';
           m.pts.forEach((pt, idx) => {
@@ -364,10 +397,10 @@
         }
         const x = m.x * ly.width, y = m.y * ly.height, w = m.w * ly.width, h = m.h * ly.height;
         if (m.tipo === 'subrayar') {
-          lctx.fillStyle = hexRgba(m.c || colorHex, 0.85);
+          lctx.fillStyle = hexRgba(m.c || colorHex, 0.88);
           lctx.fillRect(x, y + h - 3, w, 3);
         } else if (m.tipo === 'tachar') {
-          lctx.fillStyle = hexRgba(m.c || colorHex, 0.85);
+          lctx.fillStyle = hexRgba(m.c || colorHex, 0.88);
           lctx.fillRect(x, y + h * 0.5 - 1.5, w, 3);
         } else {
           lctx.fillStyle = hexRgba(m.c || colorHex, 0.38);
@@ -383,8 +416,8 @@
         pin.className = 'pdf-nota-pin';
         pin.style.left = (n.x * 100) + '%';
         pin.style.top = (n.y * 100) + '%';
-        pin.textContent = '📌';
-        pin.title = 'Toca para ver o editar nota';
+        pin.innerHTML = SVG.clip;
+        pin.title = 'Toca para ver o editar Nota del PDF';
         pin.onclick = async e => {
           e.stopPropagation();
           if (herramienta === 'borrador') {
@@ -433,36 +466,34 @@
 
         if (herramienta === 'borrador') {
           borrandoArrastre = true;
-          if (borrarEnPunto(numPag, x, y, ly, pinesEl)) {
-            await guardarSilencioso();
-          }
+          if (borrarEnPunto(numPag, x, y, ly, pinesEl)) await guardarSilencioso();
           return;
         }
 
+        const esLapiz = herramienta === 'lapiz1' || herramienta === 'lapiz2';
         trazoActivo = {
-          numPag, ly, pinesEl, rect,
+          numPag, cv, ly, pinesEl, rect,
           tipo: herramienta,
           x0: x, y0: y,
-          pts: herramienta === 'lapiz' ? [{ x, y }] : null,
+          pts: esLapiz ? [{ x, y }] : null,
           m: null
         };
       };
 
-      ly.onmousemove = async e => {
+      ly.onmousemove = e => {
         if (borrandoArrastre && herramienta === 'borrador') {
           const rect = ly.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width;
-          const y = (e.clientY - rect.top) / rect.height;
-          borrarEnPunto(numPag, x, y, ly, pinesEl);
+          borrarEnPunto(numPag, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, ly, pinesEl);
           return;
         }
         if (!trazoActivo || trazoActivo.numPag !== numPag) return;
         const rect = trazoActivo.rect;
         const x1 = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         const y1 = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-        if (trazoActivo.tipo === 'lapiz') {
+        const esLapiz = trazoActivo.tipo === 'lapiz1' || trazoActivo.tipo === 'lapiz2';
+        if (esLapiz) {
           trazoActivo.pts.push({ x: x1, y: y1 });
-          trazoActivo.m = { tipo: 'lapiz', pts: trazoActivo.pts, c: colorHex, g: 3 };
+          trazoActivo.m = { tipo: trazoActivo.tipo, pts: trazoActivo.pts, c: colorLapiz };
         } else {
           trazoActivo.m = {
             tipo: trazoActivo.tipo,
@@ -476,17 +507,24 @@
         pintarCapaPag(ly, pinesEl, numPag);
         const lctx = ly.getContext('2d');
         const m = trazoActivo.m;
-        if (m.tipo === 'lapiz') {
+        if (esLapiz) {
           lctx.beginPath();
-          lctx.strokeStyle = hexRgba(m.c, 0.78);
-          lctx.lineWidth = Math.max(2, 3 * (ly.width / 800));
+          lctx.strokeStyle = hexRgba(m.c, m.tipo === 'lapiz1' ? 0.9 : 0.72);
+          lctx.lineWidth = Math.max(1.5, (m.tipo === 'lapiz1' ? 3.5 : 2) * (ly.width / 800));
           m.pts.forEach((pt, i) => i ? lctx.lineTo(pt.x * ly.width, pt.y * ly.height) : lctx.moveTo(pt.x * ly.width, pt.y * ly.height));
           lctx.stroke();
+        } else if (trazoActivo.tipo === 'recorte') {
+          lctx.save();
+          lctx.setLineDash([6, 4]);
+          lctx.strokeStyle = '#0d9488';
+          lctx.lineWidth = 2;
+          lctx.strokeRect(m.x * ly.width, m.y * ly.height, m.w * ly.width, m.h * ly.height);
+          lctx.restore();
         } else if (m.tipo === 'subrayar') {
-          lctx.fillStyle = hexRgba(m.c, 0.85);
+          lctx.fillStyle = hexRgba(m.c, 0.88);
           lctx.fillRect(m.x * ly.width, (m.y + m.h) * ly.height - 3, m.w * ly.width, 3);
         } else if (m.tipo === 'tachar') {
-          lctx.fillStyle = hexRgba(m.c, 0.85);
+          lctx.fillStyle = hexRgba(m.c, 0.88);
           lctx.fillRect(m.x * ly.width, (m.y + m.h * 0.5) * ly.height - 1.5, m.w * ly.width, 3);
         } else {
           lctx.fillStyle = hexRgba(m.c, 0.38);
@@ -498,14 +536,17 @@
     };
 
     const onUp = async () => {
-      if (borrandoArrastre) {
-        borrandoArrastre = false;
-        await guardarSilencioso();
-      }
+      if (borrandoArrastre) { borrandoArrastre = false; await guardarSilencioso(); }
       if (!trazoActivo) return;
-      const { numPag, ly, pinesEl, tipo, m } = trazoActivo;
+      const { numPag, cv, ly, pinesEl, tipo, m } = trazoActivo;
       trazoActivo = null;
-      const valido = m && (tipo === 'lapiz' ? m.pts.length > 2 : (m.w > 0.01 && (tipo === 'subrayar' || tipo === 'tachar' || m.h > 0.004)));
+      const esLapiz = tipo === 'lapiz1' || tipo === 'lapiz2';
+      if (tipo === 'recorte' && m && m.w > 0.015 && m.h > 0.015) {
+        pintarCapaPag(ly, pinesEl, numPag);
+        await copiarRecorte(cv, ly, m);
+        return;
+      }
+      const valido = m && (esLapiz ? m.pts.length > 2 : (m.w > 0.01 && (tipo === 'subrayar' || tipo === 'tachar' || m.h > 0.004)));
       if (valido) {
         estado.marcas[numPag] = estado.marcas[numPag] || [];
         estado.marcas[numPag].push(m);
@@ -516,15 +557,13 @@
     window.addEventListener('mouseup', onUp);
 
     const renderVista = async () => {
-      stageEl.classList.toggle('oscuro-pag', pagOscura);
-      modal.querySelector('#chkDos').textContent = dosPaginas ? '✓' : '';
-      modal.querySelector('#chkOsc').textContent = pagOscura ? '✓' : '';
+      const btnDosPag = modal.querySelector('#pdfDosPag');
+      btnDosPag.classList.toggle('on', dosPaginas);
+      btnDosPag.title = dosPaginas ? 'Desactivar vista de dos páginas' : 'Activar vista de dos páginas';
       modal.querySelector('#pdfNum').textContent = `${pagActual} / ${doc.numPages}`;
       pagesEl.innerHTML = '';
       pagesEl.append(await crearHoja(pagActual));
-      if (dosPaginas && pagActual < doc.numPages) {
-        pagesEl.append(await crearHoja(pagActual + 1));
-      }
+      if (dosPaginas && pagActual < doc.numPages) pagesEl.append(await crearHoja(pagActual + 1));
     };
 
     const irPag = async n => {
@@ -536,49 +575,66 @@
       await guardarSilencioso();
     };
 
-    const parsearPagina = txt => {
-      const match = String(txt || '').match(/\d+/);
-      return match ? Number(match[0]) : null;
-    };
-
     irIn.addEventListener('keydown', async e => {
       if (e.key !== 'Enter') return;
-      const num = parsearPagina(irIn.value);
-      if (!num) return;
-      await irPag(num);
+      const match = String(irIn.value || '').match(/\d+/);
+      if (!match) return;
+      await irPag(Number(match[0]));
       irIn.value = '';
+    });
+
+    modal.querySelectorAll('.pdf-mk').forEach(b => {
+      b.onclick = () => {
+        colorHex = b.dataset.c;
+        herramienta = 'resaltar';
+        modal.querySelectorAll('.pdf-mk').forEach(x => x.classList.toggle('on', x === b));
+        modal.querySelectorAll('.pdf-tool[data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === 'resaltar'));
+        modal.querySelectorAll('.pdf-layer').forEach(l => l.classList.remove('borrador'));
+      };
     });
 
     modal.querySelectorAll('.pdf-tool[data-t]').forEach(b => {
       b.onclick = () => {
         herramienta = b.dataset.t;
         modal.querySelectorAll('.pdf-tool[data-t]').forEach(x => x.classList.toggle('on', x === b));
-        modal.querySelectorAll('.pdf-layer').forEach(ly => ly.classList.toggle('borrador', herramienta === 'borrador'));
+        modal.querySelectorAll('.pdf-layer').forEach(l => l.classList.toggle('borrador', herramienta === 'borrador'));
       };
     });
 
-    modal.querySelector('#pdfColorBtn').onclick = e => {
-      e.stopPropagation();
-      menuVista.classList.remove('open');
-      popCol.classList.toggle('open');
+    // El selector circular cambia únicamente el color de los lápices, nunca los marcadores.
+    const colorInput = modal.querySelector('#pdfColorInput');
+    const colorBtn = modal.querySelector('#pdfColorBtn');
+    colorBtn.style.backgroundColor = colorLapiz;
+    colorBtn.onclick = () => colorInput.click();
+    colorInput.oninput = () => {
+      colorLapiz = colorInput.value;
+      colorBtn.style.backgroundColor = colorLapiz;
+      colorBtn.title = `Color de los lápices: ${colorLapiz}`;
     };
-    modal.querySelector('#pdfVistaBtn').onclick = e => {
-      e.stopPropagation();
-      popCol.classList.remove('open');
-      menuVista.classList.toggle('open');
+
+    const girar = async () => { rotacion = (rotacion + 90) % 360; await renderVista(); };
+    modal.querySelector('#pdfRot').onclick = async () => {
+      await girar();
+      await guardarSilencioso();
     };
-    modal.onclick = () => { popCol.classList.remove('open'); menuVista.classList.remove('open'); };
+    modal.querySelector('#pdfDosPag').onclick = async () => {
+      dosPaginas = !dosPaginas;
+      await renderVista();
+      await guardarSilencioso();
+    };
 
     modal.querySelector('#pdfPrev').onclick = () => irPag(pagActual - (dosPaginas ? 2 : 1));
     modal.querySelector('#pdfNext').onclick = () => irPag(pagActual + (dosPaginas ? 2 : 1));
-
-    modal.querySelector('#pdfZoomIn').onclick = async () => { zoom = Math.min(2.4, +(zoom + 0.15).toFixed(2)); await renderVista(); };
-    modal.querySelector('#pdfZoomOut').onclick = async () => { zoom = Math.max(0.7, +(zoom - 0.15).toFixed(2)); await renderVista(); };
-    modal.querySelector('#pdfRot').onclick = async () => { rotacion = (rotacion + 90) % 360; await renderVista(); };
-
-    modal.querySelector('#optDosPag').onclick = async () => { dosPaginas = !dosPaginas; await renderVista(); };
-    modal.querySelector('#optPagOsc').onclick = () => { pagOscura = !pagOscura; stageEl.classList.toggle('oscuro-pag', pagOscura); modal.querySelector('#chkOsc').textContent = pagOscura ? '✓' : ''; };
-    modal.querySelector('#optAncho').onclick = async () => { zoom = 1.25; rotacion = 0; await renderVista(); };
+    modal.querySelector('#pdfZoomIn').onclick = async () => {
+      zoom = Math.min(2.4, +(zoom + 0.15).toFixed(2));
+      await renderVista();
+      await guardarSilencioso();
+    };
+    modal.querySelector('#pdfZoomOut').onclick = async () => {
+      zoom = Math.max(0.7, +(zoom - 0.15).toFixed(2));
+      await renderVista();
+      await guardarSilencioso();
+    };
 
     modal.querySelector('#pdfNotaSave').onclick = async () => {
       if (!notaActiva) return;
@@ -654,15 +710,17 @@
       else { p.style.backgroundColor = l.color; p.textContent = l.nombre.replace(/\.[^.]+$/, ''); }
       p.onclick = () => abrirVisorPdf(l, claveLibro);
 
+      const cov = document.createElement('button');
+      cov.className = 'cov';
+      cov.title = 'Cambiar portada del PDF';
+      cov.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
+      cov.onclick = ev => { ev.stopPropagation(); portadaDe = l; $('tPortada').click(); };
+
       const upd = document.createElement('button');
       upd.className = 'upd';
-      upd.title = 'Subir versión editada';
+      upd.title = 'Reemplazar archivo';
       upd.textContent = '↻';
-      upd.onclick = ev => {
-        ev.stopPropagation();
-        reemplazarDe = l;
-        $('tReemplazar').click();
-      };
+      upd.onclick = ev => { ev.stopPropagation(); reemplazarDe = l; $('tReemplazar').click(); };
 
       const x = document.createElement('button');
       x.className = 'x'; x.title = 'Quitar'; x.innerHTML = ICONOS.x;
@@ -675,7 +733,7 @@
         await bdDel(claveLibro);
         pintarLibros();
       };
-      c.append(p, upd, x);
+      c.append(p, upd, cov, x);
       L.append(c);
     });
   }
@@ -702,6 +760,15 @@
     reg.nombre = f.name;
     guardar('tlibros', tl);
     pintarLibros();
+    await aplicarPortada(f, reg);
+  };
+
+  $('tPortada').onchange = async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f || !portadaDe) return;
+    const reg = portadaDe;
+    portadaDe = null;
     await aplicarPortada(f, reg);
   };
 
@@ -816,4 +883,7 @@
   $('tBus').oninput = e => { filtro = e.target.value; pintarLista(); };
 
   pintarLibros(); pintarLista(); pintarPizarra();
-})();s
+})();
+
+
+
