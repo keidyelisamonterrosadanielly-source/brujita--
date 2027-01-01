@@ -135,6 +135,26 @@
 .pdf-panel{position:absolute;top:10px;bottom:10px;right:86px;width:min(280px,70vw);z-index:5;display:none;overflow-y:auto;padding:14px;border-radius:18px;background:#232730f2;box-shadow:0 12px 40px #0008}
 .pdf-panel.open{display:block}
 .pdf-modal.mover .pdf-layer{touch-action:auto;cursor:grab}
+/* Versión de teléfono */
+.pdf-modal.movil{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh}
+.movil .pdf-top{flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 14px;min-width:0}
+.movil .pdf-top-g{gap:6px;justify-content:center}
+.movil .pdf-top-g:nth-of-type(2){order:-1;justify-content:flex-end}
+.movil .pdf-titulo{display:none}
+.movil #pdfFs,.movil .txt,.movil #pdfAyuda,.movil .pdf-mk-sep,.movil #pdfEstado,.movil #pdfDosPag,.movil .pdf-sep{display:none}
+.movil .pdf-ir-in{width:90px;min-width:0;font-size:16px}
+.movil .pdf-btn{min-height:38px}
+.movil .pdf-markers{justify-content:space-around;gap:4px;padding:6px 4px;min-width:0}
+.movil .pdf-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;height:auto;min-height:0}
+.movil .pdf-rail{grid-row:2;grid-column:1;flex-direction:row;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:4px;min-width:0;border:0;border-top:1px solid #ffffff14;scrollbar-width:none}
+.movil .pdf-rail.der{grid-row:3;justify-content:space-around;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.movil .pdf-tool{width:60px;min-height:46px;flex-shrink:0}
+.movil .pdf-color-wrap{flex-shrink:0;align-self:center;margin:0 6px}
+.movil .pdf-stage{grid-row:1;grid-column:1;display:block;padding:6px;min-width:0;min-height:0}
+.movil .pdf-pages{display:block;width:100%}
+.movil .pdf-wrap-pag{display:block;width:var(--an,100%)}
+.movil .pdf-wrap-pag canvas:first-child{width:100%!important;height:auto!important}
+.movil .pdf-panel{left:8px;right:8px;width:auto;bottom:125px}
 .pdf-panel h4{margin:0 0 10px;font-size:14px}
 .pdf-panel button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:9px 11px;border:0;border-radius:12px;background:#ffffff12;color:#f3f4f6;cursor:pointer;font-size:12px}
 .pdf-panel button.act{outline:2px solid var(--ac)}
@@ -255,9 +275,11 @@
     let herramienta = 'resaltar'; // resaltar | subrayar | tachar | lapiz1 | lapiz2 | nota | borrador | recorte
     let colorHex = MARCADORES[0].hex; // Color exclusivo de los marcadores y resaltados
     let colorLapiz = '#f97316'; // Color independiente para los dos lápices
-    let zoom = Math.min(2.4, Math.max(0.7, Number(estado.zoom) || 1.25));
+    const movil = window.matchMedia('(max-width: 800px), (max-height: 500px) and (pointer: coarse)').matches;
+    // En el teléfono la página se dibuja grande (nítida) y se ajusta al ancho con CSS
+    let zoom = movil ? 1.6 : Math.min(2.4, Math.max(0.7, Number(estado.zoom) || 1.25));
     let rotacion = ((Number(estado.rotacion) || 0) % 360 + 360) % 360;
-    let dosPaginas = Boolean(estado.dosPaginas);
+    let dosPaginas = !movil && Boolean(estado.dosPaginas);
     let notaActiva = null;
 
     const modal = document.createElement('div');
@@ -348,9 +370,9 @@
 
     const guardarSilencioso = async () => {
       estado.pag = pagActual;
-      estado.zoom = zoom;
+      if (!movil) estado.zoom = zoom;
       estado.rotacion = rotacion;
-      estado.dosPaginas = dosPaginas;
+      if (!movil) estado.dosPaginas = dosPaginas;
       pdfNotas[key] = estado;
       estTxt.textContent = 'Guardando…';
       await salvarNotasPdf();
@@ -813,6 +835,17 @@
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); deshacer(); }
     }
     document.addEventListener('keydown', teclas);
+
+    if (movil) {
+      modal.classList.add('movil');
+      let ancho = 100;
+      const ajustarAncho = n => { ancho = Math.min(300, Math.max(100, n)); modal.style.setProperty('--an', ancho + '%'); };
+      $p('pdfZoomIn').onclick = () => ajustarAncho(ancho + 35);
+      $p('pdfZoomOut').onclick = () => ajustarAncho(ancho - 35);
+      $p('pdfAjustar').onclick = () => ajustarAncho(100);
+      // Se empieza en "Mover" para poder leer sin rayar sin querer
+      modal.querySelector('[data-t="mover"]').click();
+    }
 
     await renderVista();
   }
