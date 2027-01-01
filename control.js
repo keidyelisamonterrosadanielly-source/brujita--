@@ -19,14 +19,23 @@
   const mesInicial = () => Number(C.actual) === hoy.getFullYear() ? hoy.getMonth() : 0;
   let mes = mesInicial(), dia = null;
 
-  // ---------- Estilos ----------
+  // ---------- Estilos (soft minimalism, colores del tema) ----------
   const st = document.createElement('style');
   st.textContent = `
-.ct-in{padding:9px 12px;border:1px solid var(--celeste);border-radius:8px;background:#fff;font-size:14px;min-width:0;box-sizing:border-box}
+#control,.ct-modal{
+  --ct-fuerte:var(--acento,var(--turquesa));
+  --ct-pastel:color-mix(in srgb, var(--ct-fuerte) 30%, #fff);
+  --ct-borde:color-mix(in srgb, var(--ct-fuerte) 25%, #fff);
+  --ct-tinta:#34303d;
+  --ct-sombra:0 8px 24px -16px rgba(52,48,61,.2);
+}
+#control .btn-principal,.ct-modal .btn-principal{background:var(--ct-fuerte);border-color:var(--ct-fuerte);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);border-radius:14px}
+.ct-in{padding:9px 12px;border:1px solid var(--ct-borde);border-radius:12px;background:#fff;font-size:14px;min-width:0;box-sizing:border-box}
 .ct-num{width:80px}
 .ct-lab{display:flex;align-items:center;gap:8px;font-size:13px}
-.ct-card{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.ct-card h3{margin:0 0 12px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--turquesa)}
+.ct-card,.ct-stat{background:#fff;border:1px solid var(--ct-borde);box-shadow:var(--ct-sombra)}
+.ct-card{border-radius:20px;padding:18px 20px;margin-bottom:20px}
+.ct-card h3{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--ct-tinta)}
 .ct-goal{display:flex;align-items:center;gap:22px}
 .ct-goal h3{margin-bottom:6px}
 .ct-goal p{margin:0;font-size:15px}
@@ -34,35 +43,37 @@
 .ct-form{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:10px;margin-bottom:10px}
 .ct-form2{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .ct-nav{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
-.ct-nav h2{margin:0;font-size:30px;letter-spacing:1px;color:#111;min-width:190px}
-.ct-flecha{width:38px;height:38px;border:none;border-radius:50%;background:#fff;color:var(--turquesa);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.ct-nav h2{margin:0;font-size:30px;font-weight:600;letter-spacing:1px;color:var(--ct-tinta);min-width:190px}
+.ct-flecha{width:38px;height:38px;border:none;border-radius:50%;background:var(--ct-pastel);color:var(--ct-tinta);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .ct-flecha:disabled{opacity:.3;cursor:default}
 .ct-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
-.ct-stat{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ct-stat{border-radius:20px;padding:16px;text-align:center}
 .ct-stat small{display:block;font-size:13px;opacity:.7}
-.ct-stat b{display:block;margin-top:6px;font-size:24px;color:var(--turquesa)}
+.ct-stat b{display:block;margin-top:6px;font-size:24px;font-weight:600;color:var(--ct-fuerte)}
 .ct-stat b.ct-fav{font-size:17px;line-height:1.25}
 .ct-stat b+small{margin-top:4px;font-size:11px}
-.ct-fila{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:6px;border-radius:8px;background:var(--fondo);border-left:5px solid var(--celeste);font-size:14px}
+.ct-fila{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:6px;border-radius:12px;background:color-mix(in srgb, var(--ct-fuerte) 8%, #fff);border-left:5px solid var(--ct-fuerte);font-size:14px}
 .ct-fila span{flex:1;min-width:0}
-.ct-fila button{border:none;background:none;cursor:pointer;color:#111;opacity:.5;display:flex;padding:4px}
+.ct-fila button{border:none;background:none;cursor:pointer;color:var(--ct-tinta);opacity:.5;display:flex;padding:4px}
 .ct-fila button:hover{opacity:1}
-.ct-pg{width:78px;padding:6px;border:1px solid var(--celeste);border-radius:6px;text-align:center;background:#fff;font-size:13px}
+.ct-pg{width:78px;padding:6px;border:1px solid var(--ct-borde);border-radius:10px;text-align:center;background:#fff;font-size:13px}
 
 /* Calendario del mes */
 .ct-cal-sem,.ct-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .ct-cal-sem span{text-align:center;font-size:11px;opacity:.55;margin-bottom:2px}
-.ct-d{position:relative;aspect-ratio:1/1.1;border:none;border-radius:10px;background:#eef2f4;color:#111;font-family:inherit;cursor:pointer;padding:0;overflow:hidden;background-size:cover;background-position:center;transition:transform .12s}
-.ct-d:hover{transform:scale(1.05)}
-.ct-d span{position:absolute;top:4px;left:6px;font-size:11px;font-weight:bold}
-.ct-d.leido{background-color:var(--turquesa);color:#fff}
-.ct-d.fin{background-color:#f2b134;color:#fff;box-shadow:inset 0 0 0 2px #e08a00}
+.ct-d{position:relative;aspect-ratio:1/1.1;border:none;border-radius:14px;background:color-mix(in srgb, var(--ct-fuerte) 6%, #fff);color:var(--ct-tinta);font-family:inherit;cursor:pointer;padding:0;overflow:hidden;background-size:cover;background-position:center;transition:transform .12s}
+.ct-d:hover{transform:scale(1.03)}
+.ct-d span{position:absolute;top:4px;left:6px;font-size:11px;font-weight:600}
+.ct-d.leido{background-color:var(--ct-pastel)}
+.ct-d.fin{background-color:var(--ct-fuerte);color:#fff}
 .ct-d.cover,.ct-d.cover:disabled{opacity:1 !important;background-size:cover !important;background-position:center !important}
 .ct-d.cover span{background:rgba(0,0,0,.68);color:#fff;padding:1px 5px;border-radius:6px}
-.ct-d.hoy{outline:2px solid #111;outline-offset:1px}
-.ct-d:disabled:not(.cover){opacity:.35;cursor:default}
+.ct-d.hoy{outline:2px solid var(--ct-tinta);outline-offset:1px}
+.ct-d:disabled:not(.cover){opacity:.4;cursor:default}
 .ct-d:disabled:hover{transform:none}
 .ct-n{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:0 5px}
+/* Botón Agregar libro de Biblioteca */
+#biblioteca #bibNuevo{background:var(--tema,var(--turquesa));border-color:var(--tema,var(--turquesa));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 @media(max-width:800px){.ct-form{grid-template-columns:1fr 1fr}}`;
   document.head.append(st);
 
@@ -113,8 +124,9 @@
   function pintarMeta() {
     const t = A().terminados.length, m = A().meta || 0, p = m ? Math.min(1, t / m) : 0;
     const msg = !m ? 'Escribe arriba tu meta de libros.' : t >= m ? '¡Meta cumplida!' : `Te faltan ${m - t} ${m - t === 1 ? 'libro' : 'libros'} para tu meta de ${m}.`;
+    const avance = p ? `<circle cx="50" cy="50" r="42" fill="none" style="stroke:var(--ct-fuerte)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(p * 263.9).toFixed(1)} 263.9" transform="rotate(-90 50 50)"/>` : '';
     $('ctMeta').innerHTML = `<div class="ct-card ct-goal">
-      <svg viewBox="0 0 100 100" class="ct-ring"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--celeste)" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--turquesa)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(p * 263.9).toFixed(1)} 263.9" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="22" font-weight="bold" fill="#111">${t}/${m}</text></svg>
+      <svg viewBox="0 0 100 100" class="ct-ring"><circle cx="50" cy="50" r="42" fill="none" style="stroke:var(--ct-pastel)" stroke-width="10"/>${avance}<text x="50" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="#34303d">${t}/${m}</text></svg>
       <div><h3>Meta ${C.actual}</h3><p>${msg}</p></div></div>`;
   }
 
@@ -207,17 +219,40 @@
     const { a: acc, id } = b.dataset;
     if (acc === 'prev' && mes > 0) mes--;
     else if (acc === 'next' && mes < 11) mes++;
-    else if (acc === 'findel') { A().terminados = A().terminados.filter(t => t.id !== id); sv(); pintarMeta(); }
+    else if (acc === 'findel') { A().terminados = A().terminados.filter(t => t.id !== id); sv(); pintarMeta(); pintarUltimo(); }
     pintarMes();
   };
 
-  const refrescar = () => { sv(); pintarMeta(); pintarMes(); if (dia) pintarDia(); };
+  const refrescar = () => { sv(); pintarMeta(); pintarMes(); pintarUltimo(); if (dia) pintarDia(); };
 
   function agregarFin(libro, pag, fecha) {
     const a = A();
     if (a.terminados.some(t => t.libro.toLowerCase() === libro.toLowerCase())) { alert('Ese libro ya está marcado como terminado este año.'); return false; }
     a.terminados.push({ id: nid(), libro, fecha, pag: Number(pag) || 0 });
     return true;
+  }
+
+  // ---------- Conexión con el panel Día: último libro agregado ----------
+  const ES_CHIP = /^\s*(Last read|Último libro):/i;
+
+  function pintarUltimo() {
+    let chips = [...document.querySelectorAll('[data-libro-chip]')];
+    if (!chips.length) {
+      chips = [...document.querySelectorAll('.contenido *')].filter(el =>
+        ES_CHIP.test(el.textContent) &&
+        ![...el.children].some(hijo => ES_CHIP.test(hijo.textContent))
+      );
+    }
+    // El id empieza con la hora en que se agregó: el mayor es el más reciente
+    const ultimo = Object.values(C.anios).flatMap(a => a.terminados)
+      .sort((x, y) => y.id.localeCompare(x.id))[0];
+    const nombre = ultimo ? ultimo.libro : 'Sin registro';
+    const texto = `Último libro: ${nombre.length > 32 ? nombre.slice(0, 31) + '…' : nombre}`;
+    chips.forEach(el => {
+      el.dataset.libroChip = '';
+      el.title = nombre;
+      if (el.textContent !== texto) el.textContent = texto;
+    });
   }
 
   // ---------- Ventanita de un día ----------
@@ -230,6 +265,7 @@
       <input id="cdPag" type="number" min="0" placeholder="Páginas" style="max-width:110px">
       <button id="cdAdd">Agregar</button>
     </div>`);
+  V.el.classList.add('ct-modal');
 
   function abrirDia(k) {
     dia = k;
@@ -295,7 +331,129 @@
     sv(); pintar();
   };
 
-  function pintar() { pintarAnio(); pintarMeta(); pintarMes(); }
+  // ---------- Color del tema (igual que en Rachas) ----------
+  const muestra = document.createElement('button');
+  muestra.hidden = true;
+  sec.append(muestra);
+
+  function seguirTema() {
+    const color = getComputedStyle(muestra).borderTopColor;
+    // --tema queda disponible para toda la página (lo usa biblioteca.css)
+    const raiz = document.documentElement;
+    if (raiz.style.getPropertyValue('--tema') !== color) raiz.style.setProperty('--tema', color);
+    [sec, V.el].forEach(el => {
+      if (el.style.getPropertyValue('--ct-fuerte') !== color) el.style.setProperty('--ct-fuerte', color);
+    });
+  }
+
+  function pintar() { seguirTema(); pintarAnio(); pintarMeta(); pintarMes(); pintarUltimo(); }
   alMostrar.control = pintar;
   pintar();
+  setInterval(seguirTema, 500);
+
+  // Si el panel Día se vuelve a dibujar, se repone el último libro
+  new MutationObserver(pintarUltimo).observe(document.querySelector('.contenido'), {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  // ========== Panel Temas: estilo suave, vista mosaico y progreso ==========
+  // Va aquí para no tener que editar temas.js
+  (() => {
+  const suave = document.createElement('style');
+  suave.textContent = `
+#temas{--tm:var(--tema,var(--turquesa));--tm-pastel:color-mix(in srgb,var(--tm) 18%,#fff);--tm-fondo:color-mix(in srgb,var(--tm) 6%,#fff);--tm-sombra:0 8px 24px -16px rgba(52,48,61,.25)}
+
+/* Libros */
+#temas .portada-l{border-radius:14px;box-shadow:0 12px 24px -14px rgba(52,48,61,.5)}
+#temas .libro-add{color:var(--tm);background:var(--tm-fondo);border:1px solid var(--tm-pastel);border-radius:18px}
+#temas .libro-card .cov,#temas .libro-card .upd{background:#fff;color:var(--tm);border-color:var(--tm-pastel)}
+
+/* Barra de progreso */
+#temas .linea{height:8px;border:none;border-radius:99px;background:var(--tm-pastel);overflow:hidden}
+#temas .linea::after{content:'';display:block;height:100%;width:var(--avance,0%);border-radius:99px;background:var(--tm);transition:width .4s}
+#temas .tm-avance{margin:-4px 0 16px;font-size:13px;color:#77727f;text-align:right}
+
+/* Buscador y botón de vista */
+#temas .secc-titulo{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#temas .buscador{border:1px solid var(--tm-pastel);border-radius:999px;background:#fff}
+#temas .buscador:focus-within{border-color:var(--tm);box-shadow:0 0 0 3px var(--tm-pastel)}
+#temas .buscador input{border:none;outline:none;background:transparent}
+#temas .tm-vista{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--tm-pastel);border-radius:50%;background:#fff;color:var(--tm);cursor:pointer}
+
+/* Formulario y lista */
+#temas .tema-nuevo input,#temas .tema-titulo,#temas .tema-etiquetas{border-color:var(--tm-pastel);border-radius:14px}
+#temas .btn-principal{background:var(--tm);border-color:var(--tm);border-radius:999px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+#temas .tema-fila{background:#fff;border:1px solid var(--tm-pastel);border-left:5px solid var(--tm-pastel);border-radius:18px;box-shadow:var(--tm-sombra)}
+#temas .tema-fila.ok{border-left-color:var(--tm);background:var(--tm-fondo)}
+#temas .tema-fila.no{border-left:5px dashed var(--tm)}
+#temas .tema-fila.sel{border-color:var(--tm)}
+#temas .tema-fila.ok .btn-ok,#temas .tema-fila.no .btn-no{color:var(--tm)}
+#temas .etiq{background:var(--tm-pastel);color:#34303d}
+#temas .pizarra{border-color:var(--tm-pastel);border-radius:24px}
+
+/* Vista mosaico: temas en tarjetas y la pizarra debajo */
+#temas .temas-zona.mosaico{display:flex;flex-direction:column;align-items:stretch}
+#temas .mosaico .temas-lista{width:100%;max-width:none}
+#temas .mosaico #tLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+#temas .mosaico .tema-fila{margin:0}
+#temas .mosaico .pizarra{width:100%;box-sizing:border-box}`;
+  document.head.append(suave);
+
+  let mosaico = false;
+  try { mosaico = localStorage.getItem('temasVista') === 'mosaico'; } catch {}
+
+  const icono = () => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${mosaico
+    ? '<path d="M5 7h14M5 12h14M5 17h14"/>'
+    : '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'}</svg>`;
+
+  function pintarVista(boton) {
+    $('temas').querySelector('.temas-zona').classList.toggle('mosaico', mosaico);
+    boton.title = mosaico ? 'Ver como lista' : 'Ver como mosaico';
+    boton.innerHTML = icono();
+  }
+
+  // temas.js dibuja su panel después, por eso se espera a que exista
+  function prepararTemas() {
+    const panel = $('temas');
+    const titulo = panel && panel.querySelector('.secc-titulo');
+    if (!titulo) return;
+
+    if (!panel.querySelector('.tm-vista')) {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'tm-vista';
+      titulo.append(boton);
+      boton.onclick = () => {
+        mosaico = !mosaico;
+        try { localStorage.setItem('temasVista', mosaico ? 'mosaico' : 'lista'); } catch {}
+        pintarVista(boton);
+      };
+      pintarVista(boton);
+      // En mosaico, al tocar un tema se baja hasta la pizarra
+      panel.addEventListener('click', e => {
+        if (mosaico && e.target.closest('.tema-fila') && !e.target.closest('button')) $('tPizarra').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    let texto = panel.querySelector('.tm-avance');
+    if (!texto) {
+      texto = document.createElement('p');
+      texto.className = 'tm-avance';
+      panel.querySelector('.linea').after(texto);
+    }
+    // Mientras se busca, la lista está filtrada: se conserva el último avance
+    if ($('tBus').value.trim()) return;
+    const total = panel.querySelectorAll('#tLista .tema-fila').length;
+    const listos = panel.querySelectorAll('#tLista .tema-fila.ok').length;
+    const pct = total ? Math.round(listos / total * 100) : 0;
+    const frase = `${listos} de ${total} temas dominados (${pct}%)`;
+    panel.querySelector('.linea').style.setProperty('--avance', pct + '%');
+    if (texto.textContent !== frase) texto.textContent = frase;
+  }
+
+  new MutationObserver(prepararTemas).observe(document.querySelector('.contenido'), { childList: true, subtree: true });
+  prepararTemas();
+  })();
 })();

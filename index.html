@@ -14,20 +14,23 @@
 </head>
 <body>
   <nav class="menu">
-    <div class="logo">Brujita</div>
-    <div class="colores">
-      <button class="tema-btn" data-tema="cielo" title="Azul cielo"></button>
-      <button class="tema-btn" data-tema="lila" title="Lila"></button>
-      <button class="tema-btn" data-tema="rosita" title="Rosita"></button>
-      <button class="tema-btn" data-tema="negro" title="Negro"></button>
-      <button class="tema-btn" data-tema="amarillo" title="Amarillo"></button>
+    <div class="colores"></div>
+    <div class="menu-pie">
+      <button type="button" id="btnPerfilPie" class="menu-perfil-btn" data-id="perfil" title="Abrir Perfil">
+        <span class="menu-perfil-ic" aria-hidden="true">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </span>
+        <span class="logo">Brujita</span>
+      </button>
     </div>
   </nav>
 
   <main class="contenido">
+    <!-- DÍA (resumen inicial) -->
+    <section id="dia" class="seccion activa"></section>
 
     <!-- PERFIL -->
-    <section id="perfil" class="seccion activa">
+    <section id="perfil" class="seccion">
       <label class="portada" title="Cambiar portada">
         <img id="fotoPortada" alt="">
         <span class="portada-btn">
@@ -59,7 +62,7 @@
       </div>
     </section>
 
-    <!-- CALENDARIO 2027 -->
+    <!-- CALENDARIO -->
     <section id="calendario" class="seccion">
       <div class="cal-cabecera">
         <button id="mesAnterior" class="cal-flecha" title="Mes anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -70,12 +73,15 @@
       <div id="calGrid" class="cal-grid"></div>
     </section>
 
-    <!-- Estos paneles los llenan sus propios archivos .js -->
+    <!-- Secciones llenadas por sus scripts -->
     <section id="ensayos" class="seccion"></section>
     <section id="notas" class="seccion"></section>
     <section id="temas" class="seccion"></section>
     <section id="libreta" class="seccion"></section>
     <section id="biblioteca" class="seccion"></section>
+    <section id="control" class="seccion"></section>
+    <section id="convocatorias" class="seccion"></section>
+    <section id="vision" class="seccion"></section>
   </main>
 
   <!-- Panel que se abre al tocar un día -->
@@ -101,12 +107,11 @@
           <input id="cumpleInput" placeholder="¿Quién cumple años este día?">
           <button id="cumpleBtn">Agregar</button>
         </div>
-        <p class="nota">Se repite solo cada año.</p>
       </div>
     </div>
   </div>
 
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <script src="nube.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="nube.js"></script>
 </body>
 </html>

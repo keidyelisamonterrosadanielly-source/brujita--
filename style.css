@@ -7,13 +7,18 @@ body[data-tema="rosita"]{--cielo:#f08cb4;--turquesa:#d9528a;--celeste:#f8cfe0;--
 body[data-tema="negro"]{--cielo:#2b2b2b;--turquesa:#444;--celeste:#cfcfcf;--azul:#2b2b2b;--fondo:#f4f4f4}
 body[data-tema="amarillo"]{--cielo:#ffe66b;--turquesa:#b38600;--celeste:#fff0a3;--azul:#9a7400;--fondo:#fffdf0;--menu-texto:#3b2f00}
 
-body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:var(--oscuro);transition:background .3s}
+/* Modos de tema */
+body[data-modo="calido"]{--fondo:#fff8eb;--oscuro:#2a2114}
+body[data-modo="claro"]{--fondo:#f2fafd;--oscuro:#111}
+body[data-modo="oscuro"]{--fondo:#121318;--oscuro:#f3f4f6;--blanco:#1b1d24;--celeste:#384152}
+
+body{margin:0;display:flex;min-height:100vh;font-family:sans-serif;background:var(--fondo);color:var(--oscuro);transition:background .3s}
 
 /* Iconos de línea */
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* Menú de la izquierda */
-.menu{width:220px;height:100vh;background:var(--cielo);display:flex;flex-direction:column;padding:20px 0;box-sizing:border-box;flex-shrink:0;transition:background .3s}
+.menu{width:220px;height:100vh;position:sticky;top:0;background:var(--cielo);display:flex;flex-direction:column;padding:20px 0;box-sizing:border-box;flex-shrink:0;transition:background .3s;z-index:10}
 .logo{text-align:center;color:var(--menu-texto);font-family:'Pacifico',cursive;font-size:30px;padding:10px 0 30px}
 .menu>button{display:flex;align-items:center;gap:14px;width:100%;padding:16px 22px;border:none;background:transparent;color:var(--menu-texto);opacity:.85;font-size:14px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-align:left;transition:.2s}
 .menu>button:hover{background:rgba(255,255,255,.15);opacity:1}
@@ -22,6 +27,11 @@ body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:
 .menu .texto{flex:1}
 .menu .punto{width:8px;height:8px;border-radius:50%;background:var(--menu-texto);opacity:0}
 .menu>button.activo .punto{opacity:1}
+
+.menu-pie{margin-top:auto;padding:8px 14px 0}
+.menu-perfil-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-radius:12px;background:rgba(255,255,255,.14);color:var(--menu-texto);cursor:pointer;transition:.2s}
+.menu-perfil-btn:hover,.menu-perfil-btn.activo{background:rgba(255,255,255,.28)}
+.menu-perfil-btn .logo{padding:0;font-size:22px;line-height:1}
 
 /* Circulitos de colores */
 .colores{margin-top:auto;display:flex;justify-content:center;gap:10px;padding:20px 10px 4px}
@@ -35,7 +45,7 @@ body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:
 .tema-btn[data-tema="amarillo"]{background:#ffe66b}
 
 /* Contenido */
-.contenido{flex:1;padding:30px;overflow-y:auto;height:100vh;box-sizing:border-box}
+.contenido{flex:1;min-width:0;padding:30px;overflow-y:auto;height:100vh;box-sizing:border-box}
 .contenido h1{color:var(--azul)}
 .seccion{display:none}
 .seccion.activa{display:block}
@@ -54,7 +64,7 @@ body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:
 .datos input{font-size:22px;font-weight:bold}
 .datos textarea{resize:vertical;min-height:60px}
 
-/* Tarjetas y listas (metas, tareas) */
+/* Tarjetas y listas */
 .tarjeta{background:var(--blanco);border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .tarjeta h2{margin-top:0;color:var(--turquesa)}
 .nueva-meta{display:flex;gap:8px;margin-bottom:15px}
@@ -94,9 +104,10 @@ body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:
 .cal-cumple .ic{width:12px;height:12px;flex-shrink:0;stroke-width:2}
 .cal-cumple span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Ventanitas (día, libro, ensayo, nota) */
-.modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:10}
+/* Ventanitas (blindadas para no apilarse) */
+.modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50}
 .modal-fondo.abierto{display:flex}
+.modal-fondo:not(.abierto){display:none!important}
 .modal{background:var(--blanco);border-radius:16px;width:min(540px,92vw);max-height:88vh;overflow-y:auto;padding:24px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .modal-cabecera{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .modal-cabecera h2{margin:0;color:var(--turquesa);text-transform:capitalize;font-size:20px}
@@ -111,7 +122,7 @@ body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:
 .cumple-ic{display:flex;color:var(--turquesa)}
 .nota{margin:4px 0 0;font-size:12px;opacity:.55}
 
-/* Botones y campos que usan varios paneles */
+/* Botones y campos compartidos */
 .btn-principal{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:none;border-radius:10px;background:var(--turquesa);color:#fff;font-size:14px;cursor:pointer;transition:.2s}
 .btn-principal:hover{opacity:.85}
 .btn-borrar{padding:9px 14px;border:1px solid var(--rojo);border-radius:8px;background:none;color:var(--rojo);font-size:13px;cursor:pointer;transition:.2s}
@@ -120,7 +131,6 @@ body{margin:0;display:flex;font-family:sans-serif;background:var(--fondo);color:
 .campo{display:block;margin-bottom:12px;font-size:12px;font-weight:bold;letter-spacing:.5px;text-transform:uppercase;color:var(--turquesa)}
 .campo input,.campo textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid var(--celeste);border-radius:8px;font:14px sans-serif;letter-spacing:0;text-transform:none;background:#fff}
 .campo textarea{min-height:80px;resize:vertical}
-/* Todo lo que escribes se ve en negro oscuro */
 input,textarea,select,[contenteditable]{color:#111!important}
 input::placeholder,textarea::placeholder{color:#777}
 
@@ -149,7 +159,7 @@ input::placeholder,textarea::placeholder{color:#777}
 .archivo b{display:block;margin-top:6px;font-size:13px;word-break:break-word}
 .archivo small{font-size:11px;opacity:.6}
 
-/* Notas (tabla de materias) */
+/* Notas */
 .notas-grid{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
 .tabla{flex:1;min-width:460px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .tabla-cab,.fila-nota{display:grid;grid-template-columns:1fr 150px 90px 36px;gap:8px;align-items:center;padding:8px 14px}
@@ -226,7 +236,7 @@ input::placeholder,textarea::placeholder{color:#777}
 .colores-escribir button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;cursor:pointer;padding:0}
 .hoja-nota{height:320px;overflow-y:scroll;padding:16px 20px;border:1px solid var(--celeste)}
 
-/* Biblioteca (estantería) */
+/* Biblioteca */
 #biblioteca.activa{display:flex;flex-direction:column;min-height:calc(100vh - 60px)}
 .bib-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .bib-cab h1{margin:0}
@@ -263,3 +273,8 @@ input::placeholder,textarea::placeholder{color:#777}
 .estrella{border:none;background:none;cursor:pointer;color:var(--turquesa);padding:2px}
 .estrella .ic{width:34px;height:34px}
 .estrella.llena .ic{fill:var(--turquesa)}
+
+/* Día glass */
+#dia.activa{display:flex;flex-direction:column;gap:16px}
+#dia .d-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--cielo) 46%,transparent),color-mix(in srgb,var(--celeste) 58%,transparent));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.55)}
+#dia .d-card,#dia .d-item{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}

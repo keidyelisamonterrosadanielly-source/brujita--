@@ -11,10 +11,16 @@
     ];
     const PLANTA = `<svg class="bb-planta" viewBox="0 0 100 160"><path d="M50 108V56" stroke="#3f8f5b" stroke-width="3" fill="none"/><path d="M50 96c-18-2-26-12-26-22 16 0 26 8 26 22zM50 84c16-2 24-12 24-22-15 0-24 8-24 22z" fill="#4caf7d"/><g fill="#f08cb4"><circle cx="50" cy="36" r="8"/><circle cx="61" cy="44" r="8"/><circle cx="57" cy="57" r="8"/><circle cx="43" cy="57" r="8"/><circle cx="39" cy="44" r="8"/></g><circle cx="50" cy="48" r="6" fill="#ffd54f"/><path d="M28 112h44l-6 44H34z" fill="#c8693f"/><rect x="24" y="104" width="52" height="11" rx="3" fill="#b5572f"/></svg>`;
     const LUPA = `<svg class="bb-lupa-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
-    const CAM_IC = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
     let libros = leer('libros', []), deco = leer('deco', {}), abierto = null, filtro = '';
-    let streamCam = null;
+    let dragState = null;
+    let estadoF = '', orden = '';
+    const ESTADOS = { porleer: 'Por leer', leyendo: 'Leyendo', leido: 'Leído' };
+    const avance = l => Number(l.paginas) > 0 ? Math.min(100, Math.round((Number(l.pagina) || 0) / l.paginas * 100)) : 0;
+    // Carga los estilos si la página todavía no los enlaza
+    if (!document.querySelector('link[href*="biblioteca.css"]')) {
+      document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="biblioteca.css">');
+    }
 
     const st = document.createElement('style');
     st.textContent = `
@@ -27,19 +33,21 @@
 .bb-busq .bb-lupa-ic{flex-shrink:0;opacity:.75}
 .bb-busq input{width:120px;border:none;outline:none;background:transparent;font-size:12px;color:#111;padding:0;margin:0}
 .bb-busq input::placeholder{color:#888}
-.bb-tam{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.7}
-.bb-tam input{width:90px;accent-color:var(--turquesa)}
 
 /* Mueble */
 .bb-mueble{flex:1;min-height:640px;display:flex;flex-direction:column;background:#2a180d;border:14px solid #8a5a35;border-radius:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 8px 22px rgba(0,0,0,.3)}
 .bb-fila{flex:1;min-height:200px;display:flex;border-bottom:14px solid #a9784a}
-.bb-comp{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;padding:0 10px;border-right:12px solid #8a5a35}
+.bb-comp{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;padding:0 10px;border-right:12px solid #8a5a35;transition:background-color .12s,box-shadow .12s}
 .bb-comp:last-child{border-right:none}
 .bb-comp>*{flex-shrink:0}
+.bb-comp.drag-over{background:rgba(247,233,189,.12);box-shadow:inset 0 0 0 2px rgba(247,233,189,.65)}
 
 /* Lomos estilizados y firmes */
-.bb-lomo{position:relative;display:flex;align-items:center;justify-content:center;padding:18px 0;border:none;border-radius:1px;-webkit-appearance:none;appearance:none;overflow:hidden;cursor:pointer;transition:transform .15s;box-shadow:inset 2px 0 0 rgba(255,255,255,.16),inset -3px 0 0 rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.4)}
+.bb-lomo{position:relative;display:flex;align-items:center;justify-content:center;padding:18px 0;border:none;border-radius:1px;-webkit-appearance:none;appearance:none;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s,opacity .15s;box-shadow:inset 2px 0 0 rgba(255,255,255,.16),inset -3px 0 0 rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.4)}
 .bb-lomo:hover{transform:translateY(-8px)}
+.bb-lomo.dragging{opacity:.28;transform:none}
+.bb-lomo.drop-before{box-shadow:inset 3px 0 0 #f7e9bd,0 0 0 1px rgba(0,0,0,.4)}
+.bb-lomo.drop-after{box-shadow:inset -3px 0 0 #f7e9bd,0 0 0 1px rgba(0,0,0,.4)}
 .bb-lomo::before,.bb-lomo::after{content:"";position:absolute;left:0;right:0;height:3px;background:currentColor;opacity:.55}
 .bb-lomo::before{top:8px}
 .bb-lomo::after{bottom:8px}
@@ -52,6 +60,9 @@
 .bb-t{display:block;font-weight:bold;letter-spacing:.3px}
 .bb-a{display:block;font-size:9px;opacity:.8;letter-spacing:.6px;text-transform:uppercase;margin-right:3px}
 .bb-lomo[data-v="1"] .bb-txt{background:#f4ead0;color:#3b2a1a;padding:3px}
+
+/* Clon flotante al arrastrar */
+.bb-drag-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.06) rotate(-2deg);box-shadow:0 16px 32px rgba(0,0,0,.55);opacity:.96;cursor:grabbing}
 
 /* Póster y planta */
 .bb-arte{display:flex;align-items:flex-end;margin-left:10px}
@@ -69,31 +80,14 @@
 .bb-estrella{border:none;background:none;cursor:pointer;color:var(--turquesa);padding:2px}
 .bb-estrella .ic{width:34px;height:34px}
 .bb-estrella.llena .ic{fill:var(--turquesa)}
-.bb-lab{margin:4px 0 8px;font-size:12px;font-weight:bold;letter-spacing:.5px;text-transform:uppercase;color:var(--turquesa)}
+.bb-lab{margin:10px 0 6px;font-size:12px;font-weight:bold;letter-spacing:.5px;text-transform:uppercase;color:var(--turquesa)}
 .bb-zona{display:flex;gap:18px;align-items:flex-start}
 .bb-ctrl{flex:1;min-width:0}
 .bb-vista{flex-shrink:0;width:110px;height:220px;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;background:#2a180d;border:8px solid #8a5a35;border-bottom:14px solid #a9784a;border-radius:4px;overflow:hidden}
-.bb-modo{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.bb-modo button,.bb-scan-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border:1px solid var(--celeste);border-radius:14px;background:#fff;color:#111;font-size:12px;cursor:pointer}
-.bb-modo button.on{background:var(--celeste);font-weight:bold}
-.bb-scan-row{display:none;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.bb-scan-row.ver{display:flex}
-.bb-sub-link{font-size:12px;color:var(--turquesa);text-decoration:underline;cursor:pointer}
 .bb-rng{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#111}
 .bb-rng span{width:54px}
 .bb-rng input{flex:1;width:auto;margin:0;padding:0;border:none;accent-color:var(--turquesa)}
 .bb-rng output{min-width:42px;opacity:.7}
-
-/* Escáner de lomo con guía vertical */
-.bb-cam-box{display:none;margin-top:10px;background:#141414;border-radius:12px;padding:10px;color:#fff}
-.bb-cam-box.ver{display:block}
-.bb-cam-stage{position:relative;width:100%;height:250px;background:#000;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.bb-cam-stage video{width:100%;height:100%;object-fit:cover}
-.bb-guia{position:absolute;top:14px;bottom:14px;left:50%;transform:translateX(-50%);width:64px;border:2px solid #f7e9bd;border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.52);pointer-events:none}
-.bb-guia::after{content:"Lomo";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#f7e9bd;white-space:nowrap}
-.bb-cam-acc{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
-.bb-shutter{padding:7px 16px;border:none;border-radius:16px;background:var(--turquesa);color:#fff;font-weight:bold;font-size:12px;cursor:pointer}
-.bb-cam-cancel{padding:6px 12px;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:transparent;color:#eee;font-size:12px;cursor:pointer}
 
 @media(max-width:800px){
   .bb-mueble{border-width:8px;overflow-x:auto;min-height:520px}
@@ -108,13 +102,20 @@
         <p id="bibN" class="resumen"></p>
         <div class="bb-der">
           <label class="bb-busq" title="Buscar libro por título, autor o género">${LUPA}<input type="search" id="bibBusq" placeholder="Buscar..." autocomplete="off"></label>
-          <label class="bb-tam" title="Tamaño de todos los lomos">Lomos <input type="range" id="bibEsc" min="80" max="125" step="5"></label>
           <button id="bibNuevo" class="btn-principal">+ Agregar libro</button>
         </div>
       </div>
+      <div class="bb-barra">
+        <div class="bb-chips" id="bibEstados">${[['', 'Todos'], ...Object.entries(ESTADOS), ['fav', '♥ Favoritos']].map(([k, n]) => `<button type="button" data-e="${k}" class="${k ? '' : 'on'}">${n}</button>`).join('')}</div>
+        <div class="bb-der">
+          <select id="bibOrden" aria-label="Ordenar"><option value="">Mi orden</option><option value="titulo">Por título</option><option value="autor">Por autor</option><option value="estrellas">Mejor calificados</option></select>
+          <button type="button" id="bibAzar">✦ ¿Qué leo?</button>
+        </div>
+      </div>
+      <div id="bibLeyendo" class="bb-leyendo"></div>
       <div id="mueble" class="bb-mueble"></div>
+      <div id="bibFicha" class="bb-ficha" hidden></div>
       <input type="file" id="dFile" accept="image/*" hidden>`;
-    $('bibEsc').value = deco.escala || 100;
 
     const V = ventana(`${cabModal('Mi libro')}
       <div class="bb-form">
@@ -125,29 +126,17 @@
           <label class="campo">Género<input data-c="genero"></label>
         </div>
       </div>
+      <div class="bb-lectura">
+        <label class="campo">Estado<select data-c="estado"><option value="">Sin estado</option>${Object.entries(ESTADOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
+        <label class="campo">Voy en la página<input type="number" min="0" data-c="pagina"></label>
+        <label class="campo">Total de páginas<input type="number" min="0" data-c="paginas"></label>
+        <button type="button" id="bFav" class="bb-fav"></button>
+      </div>
       <label class="campo">Mi frase favorita<textarea data-c="frase" placeholder="La frase que más te marcó..."></textarea></label>
       <div class="campo">Mi calificación<div id="bStars" class="bb-estrellas"></div></div>
-      <div class="bb-lab">Lomo en el estante</div>
+      <div class="bb-lab">Tamaño en el estante</div>
       <div class="bb-zona">
         <div class="bb-ctrl">
-          <div class="bb-modo" id="bModo">
-            <button type="button" data-m="color">Color</button>
-            <button type="button" data-m="imagen">Mi imagen</button>
-          </div>
-          <div id="bScanRow" class="bb-scan-row">
-            <button type="button" id="bAbrirCam" class="bb-scan-btn">${CAM_IC} Escanear lomo</button>
-            <label class="bb-sub-link"><span id="bLomoT">Subir archivo</span><input type="file" id="bLomoFile" accept="image/*" style="display:none"></label>
-          </div>
-          <div id="bCamBox" class="bb-cam-box">
-            <div class="bb-cam-stage" id="bCamStage">
-              <video id="bVideo" autoplay playsinline muted></video>
-              <div class="bb-guia"></div>
-            </div>
-            <div class="bb-cam-acc">
-              <button type="button" id="bCerrarCam" class="bb-cam-cancel">Cerrar</button>
-              <button type="button" id="bCapturar" class="bb-shutter">Capturar lomo</button>
-            </div>
-          </div>
           <label class="bb-rng"><span>Alto</span><input type="range" id="bAlto" min="85" max="130" step="5"><output id="bAltoV"></output></label>
           <label class="bb-rng"><span>Grosor</span><input type="range" id="bGros" min="75" max="135" step="5"><output id="bGrosV"></output></label>
         </div>
@@ -158,80 +147,151 @@
     const libro = () => libros.find(l => l.id === abierto);
     const guardarLibros = () => guardar('libros', libros);
 
-    function detenerCamara() {
-      if (streamCam) {
-        streamCam.getTracks().forEach(t => t.stop());
-        streamCam = null;
-      }
-      $('bCamBox').classList.remove('ver');
+    function limpiarMarcasDrag() {
+      document.querySelectorAll('.bb-comp.drag-over').forEach(el => el.classList.remove('drag-over'));
+      document.querySelectorAll('.bb-lomo.drop-before, .bb-lomo.drop-after').forEach(el => {
+        el.classList.remove('drop-before', 'drop-after');
+      });
     }
 
-    function aplicarLomoAuto(dataUrl) {
-      const l = libro();
-      if (!l || !dataUrl) return;
-      l.lomoImg = dataUrl;
-      l.modo = 'imagen';
+    function reordenarLibro(sourceId, targetId, placeAfter = false, targetCompIndex = null) {
+      const fromIdx = libros.findIndex(l => l.id === sourceId);
+      if (fromIdx === -1) return;
+      const [moved] = libros.splice(fromIdx, 1);
+
+      if (targetId != null && targetId !== sourceId) {
+        const toIdx = libros.findIndex(l => l.id === targetId);
+        if (toIdx !== -1) {
+          libros.splice(placeAfter ? toIdx + 1 : toIdx, 0, moved);
+          guardarLibros();
+          return;
+        }
+      }
+
+      if (targetCompIndex != null) {
+        const comps = [...$('mueble').querySelectorAll('.bb-comp')];
+        const comp = comps[targetCompIndex];
+        if (comp) {
+          const idsEnComp = [...comp.querySelectorAll('.bb-lomo')]
+            .map(el => Number(el.dataset.id))
+            .filter(id => id !== sourceId);
+          if (idsEnComp.length) {
+            const lastId = idsEnComp[idsEnComp.length - 1];
+            const idx = libros.findIndex(l => l.id === lastId);
+            if (idx !== -1) {
+              libros.splice(idx + 1, 0, moved);
+              guardarLibros();
+              return;
+            }
+          }
+        }
+      }
+
+      libros.push(moved);
       guardarLibros();
-      detenerCamara();
-      verModo();
-      actualizarVista();
+    }
+
+    function iniciarArrastrePointer(e, l, origenBtn) {
+      if (e.button !== undefined && e.button !== 0) return;
+
+      const rect = origenBtn.getBoundingClientRect();
+      dragState = {
+        pointerId: e.pointerId,
+        id: l.id,
+        origenBtn,
+        startX: e.clientX,
+        startY: e.clientY,
+        rect,
+        active: false,
+        ghost: null,
+        targetId: null,
+        placeAfter: false,
+        targetCompIndex: null
+      };
+
+      origenBtn.setPointerCapture?.(e.pointerId);
+    }
+
+    function actualizarArrastrePointer(e) {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+
+      if (!dragState.active && Math.hypot(dx, dy) < 8) return;
+
+      if (!dragState.active) {
+        dragState.active = true;
+        dragState.origenBtn.classList.add('dragging');
+
+        const ghost = dragState.origenBtn.cloneNode(true);
+        ghost.classList.remove('dragging');
+        ghost.classList.add('bb-drag-ghost');
+        ghost.style.width = dragState.rect.width + 'px';
+        ghost.style.height = dragState.rect.height + 'px';
+        document.body.append(ghost);
+        dragState.ghost = ghost;
+      }
+
+      dragState.ghost.style.left = e.clientX + 'px';
+      dragState.ghost.style.top = e.clientY + 'px';
+
+      limpiarMarcasDrag();
+      dragState.targetId = null;
+      dragState.placeAfter = false;
+      dragState.targetCompIndex = null;
+
+      dragState.ghost.style.display = 'none';
+      const bajo = document.elementFromPoint(e.clientX, e.clientY);
+      dragState.ghost.style.display = '';
+
+      const lomoDestino = bajo?.closest('.bb-lomo');
+      const compDestino = bajo?.closest('.bb-comp');
+
+      if (lomoDestino && Number(lomoDestino.dataset.id) !== dragState.id) {
+        const r = lomoDestino.getBoundingClientRect();
+        const after = e.clientX > r.left + r.width / 2;
+        lomoDestino.classList.add(after ? 'drop-after' : 'drop-before');
+        dragState.targetId = Number(lomoDestino.dataset.id);
+        dragState.placeAfter = after;
+        compDestino?.classList.add('drag-over');
+      } else if (compDestino) {
+        compDestino.classList.add('drag-over');
+        const comps = [...$('mueble').querySelectorAll('.bb-comp')];
+        dragState.targetCompIndex = comps.indexOf(compDestino);
+      }
+    }
+
+    function finalizarArrastrePointer(e) {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+
+      const state = dragState;
+      dragState = null;
+
+      state.ghost?.remove();
+      state.origenBtn.classList.remove('dragging');
+      limpiarMarcasDrag();
+
+      if (!state.active) {
+        abrir(state.id);
+        return;
+      }
+
+      if (orden) return; // con un orden automático no se reacomoda a mano
+      reordenarLibro(state.id, state.targetId, state.placeAfter, state.targetCompIndex);
       pintar();
     }
-
-    function recortarFranjaCentral(fuenteEl, srcW, srcH, ratioGuiaW = 64 / 222, ratioGuiaH = 0.88) {
-      const cropH = Math.round(srcH * ratioGuiaH);
-      const cropW = Math.min(srcW, Math.max(24, Math.round(cropH * ratioGuiaW)));
-      const sx = Math.max(0, Math.round((srcW - cropW) / 2));
-      const sy = Math.max(0, Math.round((srcH - cropH) / 2));
-      const canvas = document.createElement('canvas');
-      canvas.width = 120;
-      canvas.height = 420;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(fuenteEl, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.88);
-    }
-
-    $('bAbrirCam').onclick = async () => {
-      const camBox = $('bCamBox');
-      if (camBox.classList.contains('ver')) {
-        detenerCamara();
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        $('bLomoFile').click();
-        return;
-      }
-      try {
-        streamCam = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        const vid = $('bVideo');
-        vid.srcObject = streamCam;
-        camBox.classList.add('ver');
-      } catch {
-        $('bLomoFile').click();
-      }
-    };
-
-    $('bCerrarCam').onclick = detenerCamara;
-
-    $('bCapturar').onclick = () => {
-      const vid = $('bVideo');
-      if (!vid.videoWidth || !vid.videoHeight) return;
-      const recortada = recortarFranjaCentral(vid, vid.videoWidth, vid.videoHeight, 64 / 222, 0.88);
-      aplicarLomoAuto(recortada);
-    };
 
     function lomo(l) {
       const [bg, fg] = PAL[l.color % PAL.length];
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'bb-lomo';
+      b.dataset.id = l.id;
       b.dataset.v = l.v ?? l.id % 3;
       b.style.backgroundColor = bg;
       b.style.color = fg;
-      b.title = (l.titulo || 'Sin título') + (l.autor ? ' — ' + l.autor : '');
+      b.setAttribute('aria-label', (l.titulo || 'Sin título') + (l.autor ? ' — ' + l.autor : ''));
       if (l.modo === 'imagen' && l.lomoImg) {
         b.classList.add('img');
         b.style.backgroundImage = `url("${l.lomoImg}")`;
@@ -249,7 +309,19 @@
         t.append(x);
       }
       b.append(t);
-      b.onclick = () => abrir(l.id);
+      if (l.estado === 'leyendo' || l.fav) {
+        const m = document.createElement('i');
+        m.className = l.estado === 'leyendo' ? 'bb-cinta' : 'bb-cor';
+        b.append(m);
+      }
+      b.addEventListener('mouseenter', () => verFicha(l, b));
+      b.addEventListener('mouseleave', () => { $('bibFicha').hidden = true; });
+
+      b.addEventListener('pointerdown', ev => iniciarArrastrePointer(ev, l, b));
+      b.addEventListener('pointermove', actualizarArrastrePointer);
+      b.addEventListener('pointerup', finalizarArrastrePointer);
+      b.addEventListener('pointercancel', finalizarArrastrePointer);
+
       return b;
     }
 
@@ -290,14 +362,48 @@
       if (f) leerImagen(f, 500, 0.8, url => { deco.poster = url; guardar('deco', deco); pintar(); });
     };
 
+    // Tarjeta que aparece al pasar el cursor sobre un libro
+    function verFicha(l, b) {
+      if (dragState || b.closest('.bb-vista')) return;
+      const F = $('bibFicha');
+      F.innerHTML = '';
+      if (l.foto) F.append(Object.assign(new Image(), { src: l.foto, alt: '' }));
+      const add = (tag, txt) => { if (txt) F.append(Object.assign(document.createElement(tag), { textContent: txt })); };
+      add('b', l.titulo || 'Sin título');
+      add('span', l.autor);
+      add('span', '★'.repeat(l.estrellas || 0));
+      add('small', [ESTADOS[l.estado], avance(l) && `${avance(l)}%`].filter(Boolean).join(' · '));
+      F.hidden = false;
+      const r = b.getBoundingClientRect();
+      F.style.left = Math.max(8, Math.min(innerWidth - F.offsetWidth - 8, r.left + r.width / 2 - F.offsetWidth / 2)) + 'px';
+      F.style.top = Math.max(8, r.top - F.offsetHeight - 14) + 'px';
+    }
+
+    function pintarLeyendo() {
+      const C = $('bibLeyendo');
+      C.innerHTML = '';
+      libros.filter(l => l.estado === 'leyendo').forEach(l => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = '<span class="bb-mini"></span><span class="bb-info"><small>Leyendo ahora</small><b></b><progress max="100"></progress><small></small></span>';
+        if (l.foto) b.firstChild.style.backgroundImage = `url("${l.foto}")`;
+        b.querySelector('b').textContent = l.titulo || 'Sin título';
+        b.querySelector('progress').value = avance(l);
+        b.querySelector('small:last-child').textContent = avance(l) ? `${avance(l)}% · página ${l.pagina} de ${l.paginas}` : 'Anota tus páginas para ver el avance';
+        b.onclick = () => abrir(l.id);
+        C.append(b);
+      });
+    }
+
     function librosFiltrados() {
       const q = filtro.trim().toLowerCase();
-      if (!q) return libros;
-      return libros.filter(l =>
-        (l.titulo || '').toLowerCase().includes(q) ||
-        (l.autor || '').toLowerCase().includes(q) ||
-        (l.genero || '').toLowerCase().includes(q)
+      const lista = libros.filter(l =>
+        (!estadoF || (estadoF === 'fav' ? l.fav : l.estado === estadoF)) &&
+        (!q || [l.titulo, l.autor, l.genero].some(x => (x || '').toLowerCase().includes(q)))
       );
+      if (orden === 'estrellas') lista.sort((a, b) => (b.estrellas || 0) - (a.estrellas || 0));
+      else if (orden) lista.sort((a, b) => (a[orden] || '').localeCompare(b[orden] || '', 'es'));
+      return lista;
     }
 
     function pintar() {
@@ -343,27 +449,40 @@
         }
       });
 
-      const total = libros.length;
-      const mostrados = lista.length;
-      if (!total) {
-        $('bibN').textContent = 'Tu estante está vacío. Agrega tu primer libro.';
-      } else if (filtro.trim()) {
-        $('bibN').textContent = mostrados === 1 ? '1 resultado' : `${mostrados} resultados`;
-      } else {
-        $('bibN').textContent = total === 1 ? '1 libro' : `${total} libros`;
-      }
+      const leidos = libros.filter(l => l.estado === 'leido').length;
+      const notas = libros.filter(l => l.estrellas);
+      const media = notas.length ? (notas.reduce((t, l) => t + l.estrellas, 0) / notas.length).toFixed(1) : '—';
+      $('bibN').innerHTML = [[libros.length, 'libros'], [leidos, 'leídos'], [media, '★ promedio']]
+        .map(([n, t]) => `<span class="bb-dato"><b>${n}</b> ${t}</span>`).join('') +
+        (filtro.trim() || estadoF ? `<span class="bb-dato">${lista.length} a la vista</span>` : '');
+      $('bibFicha').hidden = true;
+      pintarLeyendo();
     }
+
+    $('bibEstados').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      estadoF = b.dataset.e;
+      [...$('bibEstados').children].forEach(x => x.classList.toggle('on', x === b));
+      pintar();
+    };
+    $('bibOrden').onchange = e => { orden = e.target.value; pintar(); };
+    $('bibAzar').onclick = () => {
+      const pend = libros.filter(l => l.estado === 'porleer');
+      if (!pend.length) return alert('Marca algunos libros como "Por leer" y elijo uno por ti.');
+      abrir(pend[Math.floor(Math.random() * pend.length)].id);
+    };
+    const pintarFav = () => {
+      $('bFav').textContent = libro().fav ? '♥ Es favorito' : '♡ Favorito';
+      $('bFav').classList.toggle('on', !!libro().fav);
+    };
+    $('bFav').onclick = () => { libro().fav = !libro().fav; guardarLibros(); pintarFav(); actualizarVista(); pintar(); };
 
     alMostrar.biblioteca = pintar;
     window.addEventListener('resize', () => { if ($('biblioteca').classList.contains('activa')) pintar(); });
 
     $('bibBusq').oninput = e => {
       filtro = e.target.value;
-      pintar();
-    };
-    $('bibEsc').oninput = e => {
-      deco.escala = Number(e.target.value);
-      guardar('deco', deco);
       pintar();
     };
 
@@ -373,7 +492,6 @@
       const l = libro();
       if (!l) return;
       const b = lomo(l);
-      b.onclick = null;
       b.style.pointerEvents = 'none';
       vista.append(b);
       ajustar(b, l);
@@ -397,37 +515,6 @@
       $('bImgT').style.display = url ? 'none' : 'block';
     }
 
-    const modos = V.el.querySelectorAll('#bModo button');
-    function verModo() {
-      const l = libro();
-      const m = l.modo === 'imagen' ? 'imagen' : 'color';
-      modos.forEach(b => b.classList.toggle('on', b.dataset.m === m));
-      $('bScanRow').classList.toggle('ver', m === 'imagen');
-      $('bLomoT').textContent = l.lomoImg ? 'Cambiar archivo' : 'Subir archivo';
-      if (m !== 'imagen') detenerCamara();
-    }
-    modos.forEach(b => b.onclick = () => {
-      const m = b.dataset.m;
-      libro().modo = m;
-      guardarLibros();
-      verModo();
-      actualizarVista();
-      pintar();
-    });
-    $('bLomoFile').onchange = e => {
-      const f = e.target.files[0];
-      e.target.value = '';
-      if (!f) return;
-      leerImagen(f, 900, 0.9, url => {
-        const img = new Image();
-        img.onload = () => {
-          const recortada = recortarFranjaCentral(img, img.naturalWidth, img.naturalHeight, 64 / 222, 0.88);
-          aplicarLomoAuto(recortada);
-        };
-        img.src = url;
-      });
-    };
-
     const rAlto = $('bAlto'), rGros = $('bGros');
     rAlto.oninput = () => {
       $('bAltoV').textContent = rAlto.value + '%';
@@ -447,11 +534,10 @@
     const campos = V.el.querySelectorAll('[data-c]');
     function abrir(id) {
       abierto = id;
-      detenerCamara();
       campos.forEach(c => c.value = libro()[c.dataset.c] || '');
       verFoto(libro().foto);
       estrellas();
-      verModo();
+      pintarFav();
       rAlto.value = libro().escala || 100;
       rGros.value = libro().grosor || 100;
       $('bAltoV').textContent = rAlto.value + '%';
@@ -485,7 +571,7 @@
       guardarLibros();
       V.cerrar();
     };
-    V.alCerrar = () => { abierto = null; detenerCamara(); pintar(); };
+    V.alCerrar = () => { abierto = null; pintar(); };
     pintar();
   };
 

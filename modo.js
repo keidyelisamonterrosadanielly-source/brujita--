@@ -1,5 +1,10 @@
 (() => {
-  const MODOS = [['claro', 'Claro'], ['oscuro', 'Oscuro'], ['calido', 'Cálido'], ['auto', 'Automático']];
+  const MODOS = [
+    ['claro', 'Claro'],
+    ['oscuro', 'Oscuro'],
+    ['calido', 'Cálido'],
+    ['auto', 'Automático']
+  ];
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   let modo = (leer('modoApp', null) || {}).modo || 'claro';
   if (!MODOS.some(m => m[0] === modo)) modo = 'claro';
@@ -19,29 +24,46 @@ html[data-modo="calido"]{background:#fff;filter:sepia(.3) saturate(1.1) brightne
   document.head.append(st);
 
   const efectivo = () => modo === 'auto' ? (mq.matches ? 'oscuro' : 'claro') : modo;
+
+  function sincronizarBotones() {
+    document.querySelectorAll('.modo-seg button').forEach(b => {
+      b.classList.toggle('on', b.dataset.m === modo);
+    });
+  }
+
   function aplicar(guardarlo = true) {
     document.documentElement.dataset.modo = efectivo();
-    document.querySelectorAll('.modo-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === modo));
+    sincronizarBotones();
     if (guardarlo) guardar('modoApp', { modo });
   }
+
   mq.addEventListener('change', () => { if (modo === 'auto') aplicar(false); });
 
-  // Los cuatro modos van dentro del panel "Personalizar" del lápiz
+  // Si en el futuro existe un .col-panel, inserta el selector ahí; si no, no crea nada en la barra
   const panel = document.querySelector('.col-panel');
-  if (panel) {
+  if (panel && panel.querySelector('.col-sub')) {
     const seg = document.createElement('div');
     seg.className = 'modo-seg';
     seg.innerHTML = MODOS.map(([k, n]) => `<button data-m="${k}">${n}</button>`).join('');
-    seg.onclick = e => { const b = e.target.closest('button'); if (b) { modo = b.dataset.m; aplicar(); } };
+    seg.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      modo = b.dataset.m;
+      aplicar();
+    };
     panel.querySelector('.col-sub').after(seg);
-  } else {
-    // Si todavía no tienes el lápiz de colores, un botón que cambia de modo en cada toque
-    const b = document.createElement('button');
-    b.className = 'col-btn';
-    b.style.cssText = 'padding:8px 16px;border:1px solid currentColor;border-radius:20px;background:transparent;color:var(--menu-texto);font-size:12px;cursor:pointer';
-    b.onclick = () => { modo = MODOS[(MODOS.findIndex(m => m[0] === modo) + 1) % MODOS.length][0]; b.textContent = 'Modo: ' + MODOS.find(m => m[0] === modo)[1]; aplicar(); };
-    b.textContent = 'Modo: ' + MODOS.find(m => m[0] === modo)[1];
-    document.querySelector('.colores').append(b);
   }
+
+  // Ayudante por si luego quieres controlar el modo desde el panel donde integres Personalizar
+  window.BrujitaModo = {
+    MODOS,
+    obtener: () => modo,
+    establecer: (nuevo, guardarlo = true) => {
+      if (!MODOS.some(m => m[0] === nuevo)) return;
+      modo = nuevo;
+      aplicar(guardarlo);
+    }
+  };
+
   aplicar(false);
 })();

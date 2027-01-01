@@ -114,7 +114,43 @@
 .pdf-nota-box.open{display:flex}
 .pdf-nota-box textarea{width:100%;min-height:74px;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:#121418 !important;color:#f9fafb !important;-webkit-text-fill-color:#f9fafb !important;caret-color:#fff;padding:8px 10px;font-family:Arial,sans-serif;font-size:13px;line-height:1.45;resize:vertical;opacity:1}
 .pdf-nota-box textarea::placeholder{color:#9ca3af !important;-webkit-text-fill-color:#9ca3af !important;opacity:1}
-.pdf-nota-act{display:flex;justify-content:flex-end;gap:8px}`;
+.pdf-nota-act{display:flex;justify-content:flex-end;gap:8px}
+/* Lector renovado */
+.pdf-modal{--ac:var(--turquesa,#0d9488);grid-template-rows:56px 54px 1fr;font-family:Manrope,system-ui,sans-serif}
+.pdf-top{position:relative;padding:0 16px}
+.pdf-prog{position:absolute;left:0;right:0;bottom:-6px;width:100%;height:12px;margin:0;accent-color:var(--ac);cursor:pointer;z-index:3}
+.pdf-btn{border-radius:99px;padding:7px 13px;gap:6px;align-items:center}
+.pdf-btn.on{background:var(--ac);color:#fff}
+.pdf-markers{justify-content:center}
+.pdf-mk.on{box-shadow:0 0 0 2px var(--mk) inset;border-radius:10px}
+.pdf-body{grid-template-columns:76px 1fr 76px;min-height:0}
+.pdf-rail{overflow-y:auto;gap:4px}
+.pdf-tool{width:66px;height:auto;min-height:46px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;flex-shrink:0;border-radius:14px}
+.pdf-tool::after{content:attr(data-l);font-size:10px;line-height:1}
+.pdf-tool.on{background:var(--ac)}
+.pdf-stage{justify-content:safe center;min-width:0}
+.pdf-wrap-pag{border-radius:6px;overflow:hidden}
+.pdf-modal.sepia .pdf-wrap-pag canvas:first-child{filter:sepia(.45) brightness(.96)}
+.pdf-modal.noche .pdf-wrap-pag canvas:first-child{filter:invert(.9) hue-rotate(180deg)}
+.pdf-panel{position:absolute;top:10px;bottom:10px;right:86px;width:min(280px,70vw);z-index:5;display:none;overflow-y:auto;padding:14px;border-radius:18px;background:#232730f2;box-shadow:0 12px 40px #0008}
+.pdf-panel.open{display:block}
+.pdf-modal.mover .pdf-layer{touch-action:auto;cursor:grab}
+.pdf-panel h4{margin:0 0 10px;font-size:14px}
+.pdf-panel button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:9px 11px;border:0;border-radius:12px;background:#ffffff12;color:#f3f4f6;cursor:pointer;font-size:12px}
+.pdf-panel button.act{outline:2px solid var(--ac)}
+.pdf-panel small{display:block;opacity:.7;margin-top:3px}
+@media(max-width:700px){.pdf-titulo,.pdf-top .txt{display:none}.pdf-body{grid-template-columns:60px 1fr 60px}.pdf-tool{width:52px}.pdf-panel{right:68px}}`;
+  st.textContent += `
+#temas{--tm-c:var(--acento,var(--turquesa));--tm-suave:color-mix(in srgb,var(--tm-c) 12%,#fff);--tm-linea:color-mix(in srgb,var(--tm-c) 28%,#fff)}
+#temas .linea{height:3px;background:var(--tm-linea)}
+#temas .btn-principal,#temas .pg{background:var(--tm-c);border-color:var(--tm-c);color:#fff}
+#temas .buscador,#temas .tema-nuevo input{border:1px solid var(--tm-linea)}
+#temas .buscador svg,#temas .hoja h2,#temas .tema-titulo{color:var(--tm-c)}
+#temas .tema-nuevo,#temas .pizarra{background:var(--tm-suave);border:1px solid var(--tm-linea);border-radius:20px}
+#temas .tema-fila{border:1px solid var(--tm-linea);border-radius:14px}
+#temas .tema-fila.sel{outline:2px solid var(--tm-c)}
+#temas .etiq{background:var(--tm-suave);color:#34303d}
+#temas .libro-add{color:var(--tm-c);border-color:var(--tm-c)}`;
   document.head.append(st);
 
   $('temas').innerHTML = `
@@ -234,14 +270,17 @@
           <input type="text" class="pdf-ir-in" id="pdfIr" placeholder="Ej: pagina 40" title="Escribe 40 o 'pagina 40'">
           <span class="pdf-estado" id="pdfNum">${pagActual} / ${doc.numPages}</span>
           <button type="button" class="pdf-btn" id="pdfNext">▶</button>
+          <button type="button" class="pdf-btn" id="pdfFav">☆ <span class="txt">Marcar página</span></button>
           <span class="pdf-estado" id="pdfEstado"></span>
         </div>
         <div class="pdf-top-g">
           <button type="button" class="pdf-btn" id="pdfFs" title="Pantalla completa">${SVG.fullscreen} Pantalla completa</button>
           <button type="button" class="pdf-btn prim" id="pdfClose">Guardar y salir</button>
         </div>
-      </div>
+      
 
+      <input type="range" class="pdf-prog" id="pdfProg" min="1" max="${doc.numPages}" aria-label="Avance del libro">
+      </div>
       <div class="pdf-markers" id="pdfMarkers">
         ${MARCADORES.map((m, i) => `
           <button type="button" class="pdf-mk ${i === 0 ? 'on' : ''}" data-c="${m.hex}" title="Marcador ${m.nom}" style="--mk:${m.hex}">
@@ -250,7 +289,7 @@
           </button>
         `).join('')}
         <span class="pdf-mk-sep"></span>
-        <span class="pdf-estado">Elige marcador o herramienta lateral</span>
+        <span class="pdf-estado" id="pdfAyuda">Resaltar: arrastra sobre el texto</span>
       </div>
 
       <div class="pdf-body">
@@ -263,6 +302,8 @@
           <button type="button" class="pdf-tool recorte" data-t="recorte" title="Recortar y copiar imagen">${SVG.recorte}</button>
           <button type="button" class="pdf-tool" data-t="nota" title="Poner clip de nota">${SVG.clip}</button>
           <button type="button" class="pdf-tool borrador" data-t="borrador" title="Borrador">${SVG.borrador}</button>
+          <button type="button" class="pdf-tool" data-t="mover" data-l="Mover" title="Mover la página sin marcar">✥</button>
+          <button type="button" class="pdf-tool" id="pdfUndo" title="Deshacer la última marca (Ctrl+Z)" data-l="Deshacer">↶</button>
           <div class="pdf-sep"></div>
           <div class="pdf-color-wrap" title="Color de los lápices">
             <button type="button" class="pdf-color-btn" id="pdfColorBtn" aria-label="Elegir color de los lápices"></button>
@@ -273,6 +314,7 @@
         <main class="pdf-stage" id="pdfStage">
           <div class="pdf-pages" id="pdfPages"></div>
         </main>
+        <div class="pdf-panel" id="pdfPanel"></div>
 
         <aside class="pdf-rail der">
           <button type="button" class="pdf-tool" id="pdfZoomIn" title="Acercar">${SVG.mas}</button>
@@ -280,6 +322,9 @@
           <button type="button" class="pdf-tool" id="pdfRot" title="Girar página">${SVG.rotar}</button>
           <div class="pdf-sep"></div>
           <button type="button" class="pdf-tool" id="pdfDosPag" title="Activar vista de dos páginas">${SVG.dosPaginas}</button>
+          <button type="button" class="pdf-tool" id="pdfAjustar" title="Ajustar al ancho" data-l="Ajustar">↔</button>
+          <button type="button" class="pdf-tool" id="pdfLuz" title="Día, sepia o noche" data-l="Luz">◐</button>
+          <button type="button" class="pdf-tool" id="pdfApuntes" title="Mis apuntes" data-l="Apuntes">☰</button>
         </aside>
       </div>
 
@@ -310,6 +355,7 @@
       estTxt.textContent = 'Guardando…';
       await salvarNotasPdf();
       estTxt.textContent = 'Guardado';
+      refrescarUI();
     };
 
     const abrirCajaNota = (numPag, idx, ly, pinesEl) => {
@@ -438,6 +484,7 @@
       const vp = pg.getViewport({ scale: zoom, rotation: rotacion });
       const wrap = document.createElement('div');
       wrap.className = 'pdf-wrap-pag';
+      wrap.dataset.pag = numPag;
       const cv = document.createElement('canvas');
       const ly = document.createElement('canvas');
       const pinesEl = document.createElement('div');
@@ -448,7 +495,8 @@
       wrap.append(cv, ly, pinesEl);
       pintarCapaPag(ly, pinesEl, numPag);
 
-      ly.onmousedown = async e => {
+      ly.onpointerdown = async e => {
+        if (herramienta === 'mover') return;
         if (e.button !== 0) return;
         cerrarCajaNota();
         const rect = ly.getBoundingClientRect();
@@ -480,7 +528,7 @@
         };
       };
 
-      ly.onmousemove = e => {
+      ly.onpointermove = e => {
         if (borrandoArrastre && herramienta === 'borrador') {
           const rect = ly.getBoundingClientRect();
           borrarEnPunto(numPag, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, ly, pinesEl);
@@ -554,7 +602,7 @@
       }
       pintarCapaPag(ly, pinesEl, numPag);
     };
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('pointerup', onUp);
 
     const renderVista = async () => {
       const btnDosPag = modal.querySelector('#pdfDosPag');
@@ -564,6 +612,7 @@
       pagesEl.innerHTML = '';
       pagesEl.append(await crearHoja(pagActual));
       if (dosPaginas && pagActual < doc.numPages) pagesEl.append(await crearHoja(pagActual + 1));
+      refrescarUI();
     };
 
     const irPag = async n => {
@@ -681,11 +730,89 @@
     };
 
     modal.querySelector('#pdfClose').onclick = async () => {
-      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('pointerup', onUp);
+      document.removeEventListener('keydown', teclas);
       await guardarSilencioso();
       try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
       modal.remove();
     };
+
+    // ---------- Apuntes, marcadores de página, luz y atajos ----------
+    const $p = id => modal.querySelector('#' + id);
+    let ultimaPag = pagActual;
+    estado.fav = Array.isArray(estado.fav) ? estado.fav : [];
+    const LUCES = ['', 'sepia', 'noche'];
+    if (estado.luz) modal.classList.add(estado.luz);
+    const etiquetas = { resaltar: 'Resaltar', subrayar: 'Subrayar', tachar: 'Tachar', lapiz1: 'Escribir', lapiz2: 'Lápiz fino', recorte: 'Recortar', nota: 'Nota', borrador: 'Borrar', mover: 'Mover' };
+    modal.querySelectorAll('.pdf-tool[data-t]').forEach(b => { b.dataset.l = etiquetas[b.dataset.t] || b.dataset.l; });
+    $p('pdfZoomIn').dataset.l = 'Acercar';
+    $p('pdfZoomOut').dataset.l = 'Alejar';
+    $p('pdfRot').dataset.l = 'Girar';
+    $p('pdfDosPag').dataset.l = '2 páginas';
+    const ayudas = { resaltar: 'arrastra sobre el texto', subrayar: 'arrastra sobre el texto', tachar: 'arrastra sobre el texto', lapiz1: 'dibuja sobre la página', lapiz2: 'dibuja sobre la página', recorte: 'encierra lo que quieras copiar', nota: 'toca donde va la nota', borrador: 'pasa sobre lo que quieras borrar', mover: 'desliza para recorrer la página' };
+    modal.addEventListener('click', e => {
+      modal.classList.toggle('mover', herramienta === 'mover');
+      if (e.target.closest('.pdf-tool[data-t], .pdf-mk')) $p('pdfAyuda').textContent = `${etiquetas[herramienta]}: ${ayudas[herramienta]}`;
+    });
+
+    function refrescarUI() {
+      $p('pdfProg').value = pagActual;
+      const fav = estado.fav.includes(pagActual);
+      $p('pdfFav').classList.toggle('on', fav);
+      $p('pdfFav').firstChild.textContent = fav ? '★ ' : '☆ ';
+      const pags = [...new Set([...Object.keys(estado.marcas), ...Object.keys(estado.notas), ...estado.fav].map(Number))].sort((a, b) => a - b);
+      const panel = $p('pdfPanel');
+      panel.innerHTML = '<h4>Mis apuntes</h4>' + (pags.length ? '' : '<small>Aquí aparecerán tus páginas marcadas, resaltados y notas.</small>');
+      pags.forEach(n => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = n === pagActual ? 'act' : '';
+        const marcas = (estado.marcas[n] || []).length, notas = estado.notas[n] || [];
+        b.textContent = `${estado.fav.includes(n) ? '★ ' : ''}Página ${n}`;
+        const d = document.createElement('small');
+        d.textContent = [marcas && `${marcas} marca(s)`, ...notas.map(x => x.txt)].filter(Boolean).join(' · ');
+        b.append(d);
+        b.onclick = () => irPag(n);
+        panel.append(b);
+      });
+    }
+
+    const deshacer = async () => {
+      const visibles = [...pagesEl.children].map(w => Number(w.dataset.pag));
+      const n = [ultimaPag, ...visibles].find(x => visibles.includes(x) && (estado.marcas[x] || []).length);
+      if (!n) return;
+      estado.marcas[n].pop();
+      if (!estado.marcas[n].length) delete estado.marcas[n];
+      await renderVista();
+      await guardarSilencioso();
+    };
+    pagesEl.addEventListener('mousedown', e => { ultimaPag = Number(e.target.closest('.pdf-wrap-pag')?.dataset.pag) || ultimaPag; }, true);
+    $p('pdfUndo').onclick = deshacer;
+    $p('pdfFav').onclick = () => {
+      estado.fav = estado.fav.includes(pagActual) ? estado.fav.filter(x => x !== pagActual) : [...estado.fav, pagActual];
+      guardarSilencioso();
+    };
+    $p('pdfProg').onchange = e => irPag(e.target.value);
+    $p('pdfApuntes').onclick = () => $p('pdfApuntes').classList.toggle('on', $p('pdfPanel').classList.toggle('open'));
+    $p('pdfLuz').onclick = () => {
+      estado.luz = LUCES[(LUCES.indexOf(estado.luz || '') + 1) % LUCES.length];
+      modal.classList.remove('sepia', 'noche');
+      if (estado.luz) modal.classList.add(estado.luz);
+      guardarSilencioso();
+    };
+    $p('pdfAjustar').onclick = async () => {
+      if (!pagesEl.scrollWidth) return;
+      zoom = Math.min(2.4, Math.max(0.7, +(zoom * (stageEl.clientWidth - 40) / pagesEl.scrollWidth).toFixed(2)));
+      await renderVista();
+      await guardarSilencioso();
+    };
+    function teclas(e) {
+      if (e.target.matches('input, textarea')) return;
+      if (e.key === 'ArrowRight') $p('pdfNext').click();
+      else if (e.key === 'ArrowLeft') $p('pdfPrev').click();
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); deshacer(); }
+    }
+    document.addEventListener('keydown', teclas);
 
     await renderVista();
   }
@@ -884,6 +1011,3 @@
 
   pintarLibros(); pintarLista(); pintarPizarra();
 })();
-
-
-
