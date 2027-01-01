@@ -723,16 +723,49 @@ html body.con-fondo #estMontes{display:none!important}
   }
 })();
 
-// ---------- Menú del teléfono (los estilos están en movil.css) ----------
+// ---------- Botones de las esquinas y menú del teléfono ----------
 (() => {
   if (document.getElementById('btnMenu')) return;
-  const raiz = document.documentElement;
-  document.body.insertAdjacentHTML('beforeend', '<button type="button" id="btnMenu" aria-label="Abrir menú" aria-expanded="false">☰</button><div id="menuVelo"></div>');
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#barraMovil,#menuVelo{display:none}
+html body #btnFondo{top:12px;right:58px}
+html body #menuFondo{top:56px;right:14px}
+html body main.contenido{padding-top:60px!important}
+@media (max-width:800px){
+  #barraMovil{display:flex;position:fixed;top:0;left:0;right:0;z-index:19;height:56px;align-items:center;gap:10px;padding:0 10px;background:var(--papel,#fff);color:var(--tinta,#2d2438);border-bottom:1px solid #0001}
+  #btnMenu{width:42px;height:42px;border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
+  #tituloMovil{font:600 19px Fraunces,Georgia,serif}
+  html body .btn-salir-top{top:10px;right:10px}
+  html body #btnFondo{top:10px;right:54px}
+  html body main.contenido{width:100%;box-sizing:border-box;padding:68px 12px 24px!important}
+  html body .flotante{bottom:18px!important}
+  html body nav.menu{position:fixed!important;top:0;bottom:0;left:0;z-index:1000!important;width:min(290px,82vw)!important;height:100dvh!important;margin:0!important;flex-direction:column!important;align-items:stretch;gap:4px;padding:16px 12px!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box;border-radius:0 24px 24px 0!important;background:var(--papel,#fff)!important;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
+  html.menu-abierto body nav.menu{transform:none;visibility:visible}
+  html.menu-abierto body #menuVelo{display:block;position:fixed;inset:0;z-index:999;background:#0006}
+  html body nav.menu>button{flex:0 0 auto;width:100%;min-width:0;flex-direction:row;justify-content:flex-start;gap:14px;margin:0;padding:12px 16px;font-size:15px;border-radius:14px;color:var(--tinta,#2d2438)}
+  html body nav.menu>button.activo{background:color-mix(in srgb,var(--acento,#9b7fd1) 22%,transparent)!important;color:var(--tinta,#2d2438)!important}
+  html body nav.menu .menu-anio-top{display:block}
+  html body nav.menu .menu-pie{order:0;margin:auto 0 0;padding:10px 0 0;flex-shrink:0}
+  html body nav.menu .logo{display:inline}
+  html body nav.menu .colores{margin:8px 0 0;flex-wrap:wrap;justify-content:center}
+}
+</style>`);
+  const raiz = document.documentElement, nav = document.querySelector('nav.menu');
+  document.body.insertAdjacentHTML('beforeend', '<header id="barraMovil"><button type="button" id="btnMenu" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="tituloMovil"></span></header><div id="menuVelo"></div>');
   const boton = document.getElementById('btnMenu');
   const abrir = si => { raiz.classList.toggle('menu-abierto', si); boton.setAttribute('aria-expanded', si); };
   boton.onclick = () => abrir(true);
   document.getElementById('menuVelo').onclick = () => abrir(false);
-  // Al elegir un panel, el menú se cierra solo
-  document.querySelector('nav.menu')?.addEventListener('click', e => { if (e.target.closest('[data-id]')) abrir(false); });
+  nav?.addEventListener('click', e => { if (e.target.closest('[data-id]')) abrir(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') abrir(false); });
+
+  // La barra muestra el nombre del panel abierto
+  const titular = () => {
+    const id = document.querySelector('.seccion.activa')?.id;
+    const b = id && nav?.querySelector(`[data-id="${id}"]`);
+    document.getElementById('tituloMovil').textContent = id === 'perfil' ? 'Perfil' : b?.querySelector('.texto')?.textContent || '';
+  };
+  const vigia = new MutationObserver(titular);
+  document.querySelectorAll('.seccion').forEach(s => vigia.observe(s, { attributes: true, attributeFilter: ['class'] }));
+  titular();
 })();
