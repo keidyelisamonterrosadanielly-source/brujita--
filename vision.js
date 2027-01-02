@@ -7,6 +7,8 @@
   const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const NOMBRES = { img: 'Imagen', texto: 'Texto', frase: 'Afirmación', link: 'Enlace' };
   let filtro = '', editando = null;
+  // El tablero empieza fijo: nada se mueve hasta tocar "Acomodar"
+  let acomodando = false, selId = '', escala = 1, lienzo = 1100;
 
   const st = document.createElement('style');
   st.textContent = `
@@ -27,6 +29,15 @@
 .vb-esq{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--acento);cursor:nwse-resize}
 .vb-form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .vb-form :is(textarea,input,select){font:inherit;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acento) 35%,transparent);background:var(--papel,#fff);color:var(--tinta,#222)}`;
+  st.textContent += `
+#vision .vb-item{cursor:default;touch-action:auto}
+.vb-item .vb-pie,.vb-item .vb-esq{display:none}
+#vision .vb-item a{position:relative}
+#vision .acomodando .vb-item{cursor:grab;touch-action:none}
+.acomodando .vb-item:is(:hover,.sel){z-index:6;outline:2px solid var(--acento)}
+.acomodando .vb-item:is(:hover,.sel) .vb-pie{display:flex;position:absolute;left:8px;right:8px;bottom:8px;padding:5px 8px;border-radius:99px;background:var(--papel,#fff);box-shadow:0 4px 12px #0004}
+.acomodando .vb-item:is(:hover,.sel) .vb-esq{display:block}
+#vision .vb-pie button{white-space:nowrap}`;
   document.head.append(st);
 
   const btn = document.createElement('button');
@@ -38,7 +49,8 @@
   sec.innerHTML = `
     <div class="vb-barra"><h1>Vision board</h1>
       <button data-add="img">+ Imagen</button><button data-add="texto">+ Texto</button>
-      <button data-add="frase">+ Afirmación</button><button data-add="link">+ Enlace</button></div>
+      <button data-add="frase">+ Afirmación</button><button data-add="link">+ Enlace</button>
+      <button id="vbFijar" aria-pressed="false">✎ Acomodar</button></div>
     <div class="vb-barra" id="vbCats"></div>
     <div class="vb-tablero" id="vbTab"></div>
     <input type="file" id="vbFile" accept="image/*" hidden>`;
@@ -74,8 +86,20 @@
     return { id, tipo, texto: '', url: '', cat: filtro, x: (n % 4) * 0.3, y: 24 + Math.floor(n / 4) * 240, w: 220 };
   }
 
+  // En el teléfono se muestra el mismo tablero del computador, reducido
+  function medir() {
+    const disponible = sec.clientWidth || 900;
+    const telefono = window.matchMedia('(max-width: 800px)').matches;
+    if (!telefono && sec.clientWidth && D.base !== disponible) { D.base = disponible; salvar(); }
+    lienzo = telefono ? Math.max(D.base || 1100, disponible) : disponible;
+    escala = disponible / lienzo;
+    const T = $('vbTab');
+    T.style.width = telefono ? lienzo + 'px' : '';
+    T.style.zoom = telefono ? escala : '';
+  }
+
   function colocar(el, it) {
-    const ancho = $('vbTab').clientWidth || 900;
+    const ancho = lienzo;
     const w = Math.min(it.w, ancho - 16);
     el.style.width = w + 'px';
     el.style.left = Math.min(1, it.x) * Math.max(0, ancho - w) + 'px';
@@ -83,28 +107,29 @@
   }
 
   function arrastrar(el, it, e) {
-    if (e.target.closest('button,a')) return;
+    if (!acomodando || e.target.closest('button,a')) return;
     e.preventDefault();
     const redimensiona = e.target.classList.contains('vb-esq');
     const x0 = e.clientX, y0 = e.clientY, l0 = el.offsetLeft, t0 = el.offsetTop, w0 = el.offsetWidth;
     el.setPointerCapture(e.pointerId);
     el.style.zIndex = 5;
     el.onpointermove = m => {
-      const ancho = $('vbTab').clientWidth;
+      const ancho = lienzo, dx = (m.clientX - x0) / escala, dy = (m.clientY - y0) / escala;
       if (redimensiona) {
-        it.w = Math.max(140, Math.min(ancho - 16, w0 + m.clientX - x0));
+        it.w = Math.max(140, Math.min(ancho - 16, w0 + dx));
         el.style.width = it.w + 'px';
         return;
       }
       const libre = Math.max(1, ancho - el.offsetWidth);
-      it.x = Math.max(0, Math.min(1, (l0 + m.clientX - x0) / libre));
-      it.y = Math.max(0, t0 + m.clientY - y0);
+      it.x = Math.max(0, Math.min(1, (l0 + dx) / libre));
+      it.y = Math.max(0, t0 + dy);
       colocar(el, it);
     };
     el.onpointerup = el.onpointercancel = () => {
       el.onpointermove = el.onpointerup = el.onpointercancel = null;
       D.items.splice(D.items.indexOf(it), 1);
       D.items.push(it);
+      selId = it.id;
       salvar(); pintar();
     };
   }
@@ -139,12 +164,14 @@
     });
 
     const T = $('vbTab');
+    medir();
+    T.classList.toggle('acomodando', acomodando);
     T.innerHTML = '';
     const vis = D.items.filter(i => !filtro || i.cat === filtro);
     if (!vis.length) T.innerHTML = '<p class="vb-vacio">Agrega una imagen, una afirmación o un enlace y arrástralo donde quieras.</p>';
     vis.forEach(it => {
       const el = document.createElement('div');
-      el.className = 'vb-item ' + it.tipo;
+      el.className = 'vb-item ' + it.tipo + (it.id === selId ? ' sel' : '');
       if (it.tipo === 'img') {
         const img = document.createElement('img');
         img.src = leer('visionImg_' + it.id, '');
@@ -171,6 +198,14 @@
     ajustarAlto();
   }
 
+  $('vbFijar').onclick = () => {
+    acomodando = !acomodando;
+    selId = '';
+    $('vbFijar').textContent = acomodando ? '✓ Fijar' : '✎ Acomodar';
+    $('vbFijar').className = acomodando ? 'on' : '';
+    $('vbFijar').setAttribute('aria-pressed', acomodando);
+    pintar();
+  };
   sec.querySelectorAll('[data-add]').forEach(b => {
     b.onclick = () => b.dataset.add === 'img' ? $('vbFile').click() : editar(nuevo(b.dataset.add));
   });
