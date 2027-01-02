@@ -150,6 +150,14 @@ function datosCalendario() {
   return (typeof tareas === 'object' && tareas) || window.nube?.cache?.tareas || {};
 }
 
+function filaConv(c) {
+  const href = !c.url ? '' : /^https?:\/\//i.test(c.url) ? c.url : 'https://' + c.url;
+  return `<li class="${c.fechaVence && dias(c.fechaVence) <= 2 ? 'urgente' : ''}">
+    <span>${esc(c.titulo)}</span>
+    <span><em>${esc(c.estado)}</em><small>${plazo(c.fechaVence)}</small></span>
+    ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(href)}">${esc(c.url.replace(/^https?:\/\/(www\.)?/i, ''))}</a>` : '<small>Sin enlace</small>'}</li>`;
+}
+
 function pintar() {
   const hoy = iso(fecha), modo = modoReal(), h = new Date().getHours();
   // Tareas y cumpleaños que se escriben en el Calendario (guardados en la nube)
@@ -166,7 +174,7 @@ function pintar() {
     .filter(n => n.tipo === 'examen' ? !n.fechaFin || dias(n.fechaFin) >= 0 : n.estado !== 'listo')
     .sort(porFecha('fechaFin'));
   const convs = convocatorias().filter(c => c.estado !== 'Completado')
-    .map(c => ({ titulo: c.nombre || 'Sin nombre', fechaVence: c.fin || c.limite, estado: c.estado }))
+    .map(c => ({ titulo: c.nombre || 'Sin nombre', fechaVence: c.fin || c.limite, estado: c.estado || 'Sin empezar', url: (c.url || '').trim() }))
     .sort(porFecha('fechaVence'));
 
   aplicarTema();
@@ -212,8 +220,8 @@ function pintar() {
         .concat(cumplesDia.map(p=>`<li><span>${esc(p)}</span><small>cumpleaños</small></li>`)),
       'No hay actividades en el calendario para este día.', 'd-card')}
     ${tarjeta('Convocatorias', LINKS.convocatorias, 'Ver todas',
-      convs.map(c=>fila(c.titulo, `${c.estado||'En curso'}, ${plazo(c.fechaVence).toLowerCase()}`, c.fechaVence)),
-      'Aún no tienes convocatorias anotadas.', 'd-card')}
+      convs.map(filaConv),
+      'Aún no tienes convocatorias anotadas.', 'd-card convs')}
   </main>`;
 
   if (panel && pickerAbierto) mostrar();
@@ -306,7 +314,14 @@ html[data-tema] body .menu{background:var(--acento)!important;color:var(--menu-t
 html[data-tema] body :is(#rachas,#control,#biblioteca,#libreta,#temas,#convocatorias) :is(h1,h2,.rc-record-val,.bib-cab h1){color:var(--acento)}
 html[data-tema] body :is(#rachas,#control,#biblioteca,#libreta,#temas,#convocatorias) :is(.rc-hoy,.rc-anual,.rc-record-card,.rc-cal-card,.rc-pill,.tarjeta,.tema-fila.sel){border-color:color-mix(in srgb,var(--acento) 45%,transparent)}
 html[data-tema] body #rachas .rc-nav button:hover:not(:disabled),
-html[data-tema] body #temas .pg{background:var(--acento);color:#fff}`;
+html[data-tema] body #temas .pg{background:var(--acento);color:#fff}
+html[data-tema=oscuro] body #calendario{background:var(--papel)!important;border-radius:24px;padding:18px}
+html[data-tema=oscuro] body #calendario :is(h1,.cal-semana,.cal-semana span,.cal-num){color:#f1ecf8!important}
+html[data-tema=oscuro] body #calendario .cal-dia{background:#2c263f!important}
+html[data-tema] body #calendario .cal-dia :is(.cal-tarea,.cal-cumple,.cal-tarea *,.cal-cumple *){color:#231d33!important}
+html[data-tema=oscuro] body #calendario .cal-tarea{background:#ece8f6!important}
+html[data-tema=oscuro] body #calendario .cal-tarea.cumplida{background:#c9ecd3!important}
+html[data-tema=oscuro] body #calendario .cal-tarea.no{background:#f6cccc!important}`;
 
 const CSS = `
 :root{--acento:#ee8bb0;--papel:#fff;--tinta:#2d2438;--c1:color-mix(in srgb,var(--acento) 55%,#b9c8f0);--c2:#ffe3d6;--base:color-mix(in srgb,var(--acento) 60%,#6f6688);--campo:#a9bd7e}
@@ -360,7 +375,14 @@ const CSS = `
 .card li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #8883}
 .urgente small{color:var(--acento);font-weight:800}
 .hecha label{text-decoration:line-through;opacity:.55}
-.vacio{opacity:.7}`;
+.vacio{opacity:.7}
+@media (min-width:801px){#dia main{grid-template-columns:minmax(260px,1fr) minmax(0,2.4fr)}}
+#dia .convs li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.4fr);align-items:center}
+.convs li>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.convs li small{display:block}
+.convs em{font-style:normal;font-weight:700;font-size:.85rem;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--acento) 22%,transparent)}
+.convs em+small{margin-top:4px}
+@media (max-width:700px){#dia .convs li{grid-template-columns:1fr auto}.convs li>:last-child{grid-column:1/-1}}`;
 
 function iniciar() {
   document.head.insertAdjacentHTML('beforeend',
